@@ -1167,6 +1167,7 @@ function autoAim(){mouse.on=true;const it=held(),fl=Math.hypot(P.fx,P.fy)||1,ux=
   else if(it==='hook'&&ACT.sky2&&ACT.sky2.v){let best=null,bd=12.5;for(const p of skyWorld().posts){if(obj[p.y*W+p.x]!==50)continue;const dx=p.x+.5-P.x,dy=p.y+.5-P.y,d=Math.hypot(dx,dy)||1;if(d>2.4&&d<bd&&(dx*ux+dy*uy)/d>.4){bd=d;best=p}}if(best){tx=best.x+.5;ty=best.y+.5}}
   else if(it==='rootbow'||it==='bow'){let best=null,bd=bowStat()?bowStat().rng:9;for(const e of EN){if(e.hide||(e.kind==='wardcell'&&!(e.angry>0)))continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;if(d<bd&&(dx*ux+dy*uy)/d>.2&&los(P.x,P.y,e.x,e.y)){bd=d;best=e}}if(!best){const bt=[B,C2,C3,C4&&C4.vis>=1?C4:null,C5].find(o=>o&&Math.hypot(o.x-P.x,o.y-P.y)<bd+2);if(bt)best=bt}if(best){tx=best.x;ty=best.y}else{tx=P.x+ux*4;ty=P.y+uy*4}}
   else if(it==='sword'){let best=null,bd=2.8;for(const e of EN){if(e.hide||(e.kind==='wardcell'&&!(e.angry>0)))continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;if(d<bd&&(dx*ux+dy*uy)/d>.5&&los(P.x,P.y,e.x,e.y)){bd=d;best=e}}if(best){tx=best.x;ty=best.y}else{const ob=holAimObj(ux,uy);if(ob){tx=ob[0];ty=ob[1]}}}}
+ if(tx===undefined&&isMineHeld(it)){const g=toolTarget(ux,uy,true);if(g!==null){tx=g%W+.5;ty=(g/W|0)+.5}}
  if(tx===undefined){const f=facingTile();tx=f.x+.5;ty=f.y+.5}
  mouse.x=tx*T-camX;mouse.y=ty*T-camY}
 ab.addEventListener('pointerdown',e=>{e.preventDefault();if(!running||paused)return;document.body.classList.add('touch');try{ab.setPointerCapture(e.pointerId)}catch(_){}
@@ -3380,7 +3381,7 @@ function render(now){
    ctx.fillStyle='#f0c9a0';ctx.fillRect(sx-u*.19,sy-u*.38,u*.38,u*.32);
    ctx.fillStyle='#5a3a22';ctx.fillRect(sx-u*.21,sy-u*.41,u*.42,u*.11);if(P.crown){ctx.fillStyle='#ffd060';ctx.beginPath();ctx.moveTo(sx-u*.2,sy-u*.42);ctx.lineTo(sx-u*.2,sy-u*.6);ctx.lineTo(sx-u*.1,sy-u*.5);ctx.lineTo(sx,sy-u*.64);ctx.lineTo(sx+u*.1,sy-u*.5);ctx.lineTo(sx+u*.2,sy-u*.6);ctx.lineTo(sx+u*.2,sy-u*.42);ctx.fill();ctx.fillStyle='#8ab4e0';ctx.fillRect(sx-u*.03,sy-u*.52,u*.06,u*.06)}
    ctx.fillStyle='#14101a';const fx=P.fx*u*.05,fy=P.fy*u*.03;ctx.fillRect(sx-u*.1+fx,sy-u*.24+fy,u*.07,u*.08);ctx.fillRect(sx+u*.04+fx,sy-u*.24+fy,u*.07,u*.08)}}}
- drawBigObjs(now,1);drawCanopies(now);
+ drawBigObjs(now,1);drawCanopies(now);drawAimBox(now);if(mine.i>=0)drawMineRing();
  {const pf=floor[Math.floor(P.y)*W+Math.floor(P.x)];if(isWater(pf)&&!FLY){const sx=P.x*T-camX,sy=P.y*T-camY,u=T*1.1,deep=pf===F.DWATER,wy=sy+(deep?-u*.06:u*.14);ctx.fillStyle=deep?'rgba(16,52,84,.88)':'rgba(47,111,159,.6)';ctx.fillRect(sx-u*.3,wy,u*.6,deep?u*.4:u*.16);ctx.strokeStyle='rgba(220,245,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(sx,wy,u*.34+Math.sin(now*4)*2,u*.1,0,0,7);ctx.stroke();
   if(deep&&P.dive){ctx.fillStyle='rgba(160,220,255,.22)';ctx.beginPath();ctx.arc(sx,sy-u*.22,u*.25,0,7);ctx.fill();ctx.strokeStyle='#c9a24a';ctx.lineWidth=3;ctx.stroke()}}}
  for(const p of PT){if(p.bub){ctx.strokeStyle=p.col;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x*T-camX,p.y*T-camY,p.r||3,0,7);ctx.stroke()}else if(ART){ctx.globalAlpha=Math.max(0,Math.min(1,p.life*3));ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x*T-camX,p.y*T-camY,Math.max(1.5,T*.075*Math.min(1,.4+p.life*2)),0,7);ctx.fill();ctx.globalAlpha=1}else{ctx.fillStyle=p.col;ctx.fillRect(p.x*T-camX-2,p.y*T-camY-2,4,4)}}
@@ -3922,7 +3923,8 @@ function newIcon(k){if(['pick','axe','shovel','sword','bow','spear','rod','shiel
  if(NIC[k])return NIC[k];const f=MKNEW[k];if(!f)return null;try{NIC[k]=NI(f)}catch(e){NIC[k]=null}return NIC[k]}
 
 function heldToolArt(hk,sx,sy,u,a,now){const ic=newIcon(hk==='rootbow'?'bow':hk);if(!ic)return false;const s=u*(hk==='sword'?.95:.85);ctx.save();ctx.translate(sx+Math.cos(a)*u*.12,sy+Math.sin(a)*u*.12);ctx.rotate(a+Math.PI/4);ctx.imageSmoothingEnabled=false;ctx.drawImage(ic,-6/32*s,-26/32*s,s,s);ctx.restore();return true}
-function drawMineFx(now){if(mine.i<0)return;const x=mine.i%W,y=(mine.i/W)|0,sx=x*T-camX,sy=y*T-camY,p=Math.min(1,mine.p),j=Math.sin(now*40)*T*.025*p;
+function drawMineFx(now){drawMineFx0(now)}
+function drawMineFx0(now){if(mine.i<0)return;const x=mine.i%W,y=(mine.i/W)|0,sx=x*T-camX,sy=y*T-camY,p=Math.min(1,mine.p),j=Math.sin(now*40)*T*.025*p;
  ctx.fillStyle=`rgba(0,0,0,${.1+.25*p})`;ctx.fillRect(sx,sy,T,T);
  const st=Math.min(5,Math.floor(p*6));ctx.lineCap='round';
  for(const pass of [0,1]){ctx.strokeStyle=pass?'rgba(255,245,220,.55)':'rgba(10,6,14,.9)';ctx.lineWidth=pass?Math.max(1,T*.03):Math.max(2.5,T*.09);ctx.beginPath();
@@ -4259,6 +4261,32 @@ function skBuy(n){const id=n.id,cost=n.cost||1;if(skState(n)!=='av')return;if(id
   location.reload()};
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
+
+// ---- touch mining: smart target, aim box, progress ring above the player ----
+const BUILTW=new Set([9,10,27,31]);
+const isMineHeld=h=>!h||h==='pick'||h==='axe'||h==='shovel';
+let AIMT={i:null,t:0,lock:null};
+function canMineTile(i){const wt=wall[i];if(!wt||machT[i])return false;const def=WT[wt];if(!def||def.t>8||def.h===Infinity)return false;const tier=CREAT()?99:mineStats(wt).tier;return def.t<=tier}
+function toolTarget(ux,uy,sticky){
+ if(sticky&&AIMT.lock!==null){const k=AIMT.lock;if(canMineTile(k)&&inReach(k%W,k/W|0)&&los(P.x,P.y,k%W+.5,(k/W|0)+.5,k))return k;AIMT.lock=null}
+ const px=Math.floor(P.x),py=Math.floor(P.y);let best=null,bs=1e9;
+ for(let y=py-3;y<=py+3;y++)for(let x=px-3;x<=px+3;x++){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(!canMineTile(i))continue;
+  const dx=x+.5-P.x,dy=y+.5-P.y,d=Math.hypot(dx,dy);if(d>2.9||!inReach(x,y)||!los(P.x,P.y,x+.5,y+.5,i))continue;
+  const al=(dx*ux+dy*uy)/(d||1),built=BUILTW.has(wall[i]);if(built&&al<.85)continue;
+  const sc=d-al*1.3+(built?2:0);if(sc<bs){bs=sc;best=i}}
+ if(sticky&&best!==null)AIMT.lock=best;return best}
+function drawAimBox(now){if(!document.body.classList.contains('touch')||!running||paused||DESC)return;const h=held();if(!isMineHeld(h)){AIMT.i=null;return}
+ if(!actBtn)AIMT.lock=null;
+ AIMT.t-=1/60;if(AIMT.t<=0||actBtn){AIMT.t=.12;const fl=Math.hypot(P.fx,P.fy)||1;AIMT.i=actBtn&&mine.i>=0?mine.i:toolTarget(P.fx/fl,P.fy/fl,actBtn)}
+ const i=AIMT.i;if(i===null||i===undefined)return;const sx=(i%W)*T-camX,sy=((i/W)|0)*T-camY,pu=.5+.5*Math.sin(now*6),L=T*.3,o=T*.06;
+ ctx.save();ctx.lineWidth=Math.max(2,T*.08);ctx.lineCap='round';
+ for(const [col,w] of [['rgba(10,6,14,.75)',ctx.lineWidth+2],[`rgba(255,${200+40*pu|0},120,${.75+.25*pu})`,ctx.lineWidth]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+  for(const [cx,cy,ax,ay] of [[sx-o,sy-o,1,1],[sx+T+o,sy-o,-1,1],[sx-o,sy+T+o,1,-1],[sx+T+o,sy+T+o,-1,-1]]){ctx.moveTo(cx+ax*L,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+ay*L)}ctx.stroke()}
+ ctx.restore()}
+function drawMineRing(){if(!document.body.classList.contains('touch'))return;const p=Math.min(1,mine.p||0);if(p<=0)return;const x=P.x*T-camX,y=(P.y-1.45)*T-camY,r=Math.max(13,T*.42);
+ ctx.save();ctx.lineWidth=Math.max(4,T*.11);ctx.strokeStyle='rgba(10,6,14,.8)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+ ctx.strokeStyle='#ffd27a';ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.stroke();
+ const wt=wall[mine.i];if(wt){const ic=newIcon((WT[wt].drop||[])[0]);if(ic){ctx.imageSmoothingEnabled=false;const s=r*1.2;ctx.drawImage(ic,x-s/2,y-s/2,s,s)}}ctx.restore()}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
