@@ -228,7 +228,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
  <div class="row"><button class="big" id="bNew">New world</button></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bSnd">Sound: On</button><button class="big alt" id="bMus">Music: On</button></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bGfx">Graphics: Auto</button><button class="big alt" id="bCs3">3D boss cutscenes: On</button></div>
- <div class="row" style="margin-top:8px"><button class="big alt" id="bArt">World art: Enhanced</button><button class="big alt" id="bWea">Weather: On</button><button class="big alt" id="bFps">FPS counter: Off</button></div>
+ <div class="row" style="margin-top:8px"><button class="big alt" id="bArt">World art: Enhanced</button><button class="big alt" id="bWea">Weather: On</button><button class="big alt" id="bFps">FPS counter: Off</button><button class="big alt" id="bAuto">Auto tool: On</button></div>
  <div class="row hidden" id="csRow" style="margin-top:8px"></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bBak">Back up saves</button><button class="big alt" id="bRes">Restore saves</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
  <details class="how"><summary>How to play</summary>
@@ -760,7 +760,7 @@ const lbl=k=>k==='axe'?(P.axe?PICKN[P.axe]+' axe':'Axe (not crafted yet)'):k==='
 const HOT_DEF=['pick','axe','sword','torch','bench','wood','stone','smelter','drill'];
 let HOT=HOT_DEF.slice(),selIdx=0,rot=0,prevSel=1;
 function selSlot(j){if(j===selIdx&&HOT[j]==='bow')cycleAmmo();if(j!==selIdx){prevSel=selIdx;selIdx=j}drawHotbar()}
-const held=()=>HOT[selIdx]||null;
+var AUTOT=null,AUTOARM=false;const held=()=>AUTOT||HOT[selIdx]||null;
 const isPlace=k=>!!k&&(['bed','rail','torch','bench','stone','wood','dirt','beacon','sapling','relay','salve','mendlamp','rootwell','rootlamp','trophy','hplank','sunlamp','skybrick','chime'].includes(k)||!!MT[k]||!!newObj(k));
 const isTool=k=>k==='pick'||k==='sword'||k==='axe'||k==='shovel'||k==='bow'||k==='spear'||k==='rod'||k==='shield';
 const TOOLC=['#555','#9aa0a8','#d9793a','#e8e2d6','#5fe08a'],SWC={1:'#b08a5a',2:'#d9793a',4:'#e8e2d6',7:'#5fe08a',10:'#7ff0ff',14:'#3fb4c8'};
@@ -1131,16 +1131,16 @@ cv.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){zoom(e.deltaY<0?1:-1)}e
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'){document.body.classList.add('touch');
   if(tryOpenMach(e.clientX,e.clientY))return;
-  if(aimId===null){aimId=e.pointerId;mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;act=isPlace(held())?'build':'mine';if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0}
+  if(aimId===null){aimId=e.pointerId;mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;autoArm(tapTile(e.clientX,e.clientY));act=AUTOARM?'mine':isPlace(held())?'build':'mine';if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0}
   return}
- mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;if(e.button===0&&tryOpenMach(e.clientX,e.clientY))return;act=e.button===2?'build':'mine';if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0;cv.setPointerCapture(e.pointerId)});
+ mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;if(e.button===0&&tryOpenMach(e.clientX,e.clientY))return;act=e.button===2?'build':'mine';if(act==='mine'){const h0=HOT[selIdx]||null;if(!isPlace(h0))autoArm(tapTile(e.clientX,e.clientY));else{const k=tapTile(e.clientX,e.clientY);if(k!==null&&canMineAny(k))autoArm(k)}}if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
  if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=50;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;$('knob').style.transform=`translate(${dx}px,${dy}px)`;return}
  if(e.pointerType==='touch'&&e.pointerId!==aimId)return;
  mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true});
 const up=e=>{if(joy&&e.pointerId===joy.id){joy=null;$('knob').style.transform='';return}
  if(e.pointerType==='touch'){if(e.pointerId===aimId){releaseAttack();aimId=null;act=null;mouse.on=false}return}releaseAttack();act=null};
-function releaseAttack(){if(act==='mine'&&held()==='sword'&&(P.chg||0)>=1&&running&&!paused)heavyStrike();if(act==='mine'&&held()==='spear'&&P.spear&&!SPG&&(P.spch||0)>=.8&&running&&!paused)spearThrow();P.chg=0;P.spch=0}
+function releaseAttack(){if(act==='mine'&&held()==='sword'&&(P.chg||0)>=1&&running&&!paused)heavyStrike();if(act==='mine'&&held()==='spear'&&P.spear&&!SPG&&(P.spch||0)>=.8&&running&&!paused)spearThrow();P.chg=0;P.spch=0;AUTOARM=false;AUTOT=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')mouse.on=false});
 $('bSnd').onclick=()=>{AU.on=!AU.on;setAudio()};$('bMus').onclick=()=>{AU.music=!AU.music;setAudio()};setAudio();
@@ -1172,7 +1172,7 @@ function autoAim(){mouse.on=true;const it=held(),fl=Math.hypot(P.fx,P.fy)||1,ux=
  mouse.x=tx*T-camX;mouse.y=ty*T-camY}
 ab.addEventListener('pointerdown',e=>{e.preventDefault();if(!running||paused)return;document.body.classList.add('touch');try{ab.setPointerCapture(e.pointerId)}catch(_){}
  const f=facingTile();if(tryOpenMach((f.x+.5)*T-camX,(f.y+.5)*T-camY))return;
- actBtn=true;ab.classList.add('on');autoAim();act=isPlace(held())?'build':'mine';if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0});
+ actBtn=true;ab.classList.add('on');autoArm(null);autoAim();act=AUTOARM?'mine':isPlace(held())?'build':'mine';if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0});
 const abEnd=e=>{if(!actBtn)return;releaseAttack();actBtn=false;ab.classList.remove('on');act=null;mouse.on=false};ab.addEventListener('pointerup',abEnd);ab.addEventListener('pointercancel',abEnd);
 function updTouchUI(){const it=held();$('bRot').classList.toggle('hidden',!(MT[it]&&!isStore(MT[it])&&it!=='turret'));ab.textContent=it==='sword'?'Attack':it==='pick'?'Mine':it==='axe'?'Chop':it==='shovel'?'Dig':isPlace(it)?'Place':'Use'}
 
@@ -1392,6 +1392,7 @@ function update(dt){
     if(sw&&S.f9)for(const e of EN)if(e!==target&&Math.hypot(e.x-target.x,e.y-target.y)<1.4&&los(P.x,P.y,e.x,e.y))hitEnemy(e,dmg());
     if(sw&&S.f5&&P.hits%3===0){for(const e of EN)if(Math.hypot(e.x-P.x,e.y-P.y)<2.4&&los(P.x,P.y,e.x,e.y))hitEnemy(e,dmg());if(B&&Math.hypot(B.x-P.x,B.y-P.y)<3)hitBoss(dmg());burst(P.x,P.y,'#fff0b0',18)}}}
   else if(valid&&inReach(tx,ty)){const i=ty*W+tx,wt=wall[i];
+   if(AUTOARM){if(BOSSON()){AUTOARM=false;AUTOT=null}else AUTOT=wt&&!machT[i]?bestTool(wt):null}
    if(machT[i]){mine.i=-1}
    else if(wt&&(['sword','homeroot','hook','rootbow'].includes(held())||NOMELEE(held()))&&!CREAT()){mine.i=-1}
    else if(wt){const def=WT[wt],MS2=mineStats(wt),tier=CREAT()?(def.h===Infinity?0:99):MS2.tier;
@@ -4264,9 +4265,9 @@ function skBuy(n){const id=n.id,cost=n.cost||1;if(skState(n)!=='av')return;if(id
 
 // ---- touch mining: smart target, aim box, progress ring above the player ----
 const BUILTW=new Set([9,10,27,31]);
-const isMineHeld=h=>!h||h==='pick'||h==='axe'||h==='shovel';
+const isMineHeld=h=>!h||h==='_hand'||h==='pick'||h==='axe'||h==='shovel';
 let AIMT={i:null,t:0,lock:null};
-function canMineTile(i){const wt=wall[i];if(!wt||machT[i])return false;const def=WT[wt];if(!def||def.t>8||def.h===Infinity)return false;const tier=CREAT()?99:mineStats(wt).tier;return def.t<=tier}
+function canMineTile(i){if(AUTOARM||AIMT.any)return canMineAny(i);const wt=wall[i];if(!wt||machT[i])return false;const def=WT[wt];if(!def||def.t>8||def.h===Infinity)return false;const tier=CREAT()?99:mineStats(wt).tier;return def.t<=tier}
 function toolTarget(ux,uy,sticky){
  if(sticky&&AIMT.lock!==null){const k=AIMT.lock;if(canMineTile(k)&&inReach(k%W,k/W|0)&&los(P.x,P.y,k%W+.5,(k/W|0)+.5,k))return k;AIMT.lock=null}
  const px=Math.floor(P.x),py=Math.floor(P.y);let best=null,bs=1e9;
@@ -4275,9 +4276,12 @@ function toolTarget(ux,uy,sticky){
   const al=(dx*ux+dy*uy)/(d||1),built=BUILTW.has(wall[i]);if(built&&al<.85)continue;
   const sc=d-al*1.3+(built?2:0);if(sc<bs){bs=sc;best=i}}
  if(sticky&&best!==null)AIMT.lock=best;return best}
-function drawAimBox(now){if(!document.body.classList.contains('touch')||!running||paused||DESC)return;const h=held();if(!isMineHeld(h)){AIMT.i=null;return}
+function drawAimBox(now){if(!document.body.classList.contains('touch')||!running||paused||DESC)return;const h=HOT[selIdx]||null,ok=autoOK(h);
+ if(ok&&isPlace(h)&&!actBtn){const f=facingTile(),k=f.y*W+f.x;AIMT.i=canMineAny(k)?k:null}
+ else if(!isMineHeld(h)&&!(actBtn&&AUTOARM)){AIMT.i=null;return}
+ AIMT.any=ok;
  if(!actBtn)AIMT.lock=null;
- AIMT.t-=1/60;if(AIMT.t<=0||actBtn){AIMT.t=.12;const fl=Math.hypot(P.fx,P.fy)||1;AIMT.i=actBtn&&mine.i>=0?mine.i:toolTarget(P.fx/fl,P.fy/fl,actBtn)}
+ if(!(ok&&isPlace(h)&&!actBtn)){AIMT.t-=1/60;if(AIMT.t<=0||actBtn){AIMT.t=.12;const fl=Math.hypot(P.fx,P.fy)||1;AIMT.i=actBtn&&mine.i>=0?mine.i:toolTarget(P.fx/fl,P.fy/fl,actBtn)}}AIMT.any=false;
  const i=AIMT.i;if(i===null||i===undefined)return;const sx=(i%W)*T-camX,sy=((i/W)|0)*T-camY,pu=.5+.5*Math.sin(now*6),L=T*.3,o=T*.06;
  ctx.save();ctx.lineWidth=Math.max(2,T*.08);ctx.lineCap='round';
  for(const [col,w] of [['rgba(10,6,14,.75)',ctx.lineWidth+2],[`rgba(255,${200+40*pu|0},120,${.75+.25*pu})`,ctx.lineWidth]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
@@ -4287,6 +4291,20 @@ function drawMineRing(){if(!document.body.classList.contains('touch'))return;con
  ctx.save();ctx.lineWidth=Math.max(4,T*.11);ctx.strokeStyle='rgba(10,6,14,.8)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
  ctx.strokeStyle='#ffd27a';ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.stroke();
  const wt=wall[mine.i];if(wt){const ic=newIcon((WT[wt].drop||[])[0]);if(ic){ctx.imageSmoothingEnabled=false;const s=r*1.2;ctx.drawImage(ic,x-s/2,y-s/2,s,s)}}ctx.restore()}
+
+// ---- auto tool: use the right tool you own while breaking a block ----
+const AT_WEAP=['sword','bow','rootbow','spear','shield','hook','homeroot'];
+let AUTOON=true;try{if(JSON.parse(localStorage.getItem('underlight-auto')||'{}').on===false)AUTOON=false}catch(e){}
+function updAutoBtn(){const b=$('bAuto');if(b)b.textContent='Auto tool: '+(AUTOON?'On':'Off')}
+$('bAuto').onclick=()=>{AUTOON=!AUTOON;try{localStorage.setItem('underlight-auto',JSON.stringify({on:AUTOON}))}catch(e){}updAutoBtn();sfx('click')};updAutoBtn();
+function autoOK(h){if(!AUTOON||BOSSON()||DESC)return false;if(h&&(AT_WEAP.includes(h)||NOMELEE(h)))return false;return true}
+function bestTool(wt){const def=WT[wt];if(!def||def.t>8||def.h===Infinity)return null;if(CREAT())return HOT[selIdx]&&['pick','axe','shovel'].includes(HOT[selIdx])?HOT[selIdx]:'pick';
+ const keep=AUTOT;let best=null,bs=-1;for(const k of ['pick','axe','shovel','_hand']){if(k==='pick'&&!P.pick||k==='axe'&&!P.axe||k==='shovel'&&!P.shov)continue;AUTOT=k;const m=mineStats(wt);if(m.tier>=def.t&&m.spd>bs+1e-6){bs=m.spd;best=k}}AUTOT=keep;return best}
+function canMineAny(i){const wt=wall[i];if(!wt||machT[i])return false;return bestTool(wt)!==null}
+function tapTile(cx,cy){const tx=Math.floor((cx+camX)/T),ty=Math.floor((cy+camY)/T);if(tx<0||ty<0||tx>=W||ty>=H)return null;return ty*W+tx}
+function autoArm(k){AUTOARM=false;AUTOT=null;const h=HOT[selIdx]||null;if(!autoOK(h))return;
+ if(isPlace(h)){if(k===null){const f=facingTile();k=f.y*W+f.x}if(!canMineAny(k))return;AUTOARM=true;AIMT.lock=k;AUTOT=bestTool(wall[k]);return}
+ AUTOARM=true}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
