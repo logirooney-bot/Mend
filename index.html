@@ -1304,11 +1304,11 @@ const actOf=A=>A.b3?'Act 4':A.b2?'Act 3':A.b1?'Act 2':'Act 1';
 function migrateOld(){if(localStorage.getItem(WKEY)!==null)return;const a=[];try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);localStorage.removeItem(KEY);localStorage.setItem(WPRE+'w1',s);a.push({id:'w1',name:'My world',mode:d.mode==='creative'?'creative':'survival',day:Math.floor((d.time||0)/360)+1,act:actOf(d.ACT||{}),last:Date.now()})}}catch(e){}setWorlds(a)}
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)}
 function unb64(str,u8){const s=atob(str);for(let i=0;i<s.length&&i<u8.length;i++)u8[i]=s.charCodeAt(i)}
-function snapshot(){return{v:2,seed,time,P:{...P},INV:{...INV},S:{...S},ms:{...ms},ACT:{...ACT,carts:[...CARTS]},HOT:[...HOT],M:LAYM?layerArrays(0).M:[...M],sz:W,mode:MODE,wall:enc(LAYM?layerArrays(0).wall:wall,BASEW),obj:enc(LAYM?layerArrays(0).obj:obj,BASEO),seen:enc(LAYM?layerArrays(0).seen:seen),reg:enc(LAYM?layerArrays(0).regMap:regMap),wid:CUR,layers:layerSaves(),lay:LAYER}}
+function snapshot(){return{pw:PWF||undefined,v:2,seed,time,P:{...P},INV:{...INV},S:{...S},ms:{...ms},ACT:{...ACT,carts:[...CARTS]},HOT:[...HOT],M:LAYM?layerArrays(0).M:[...M],sz:W,mode:MODE,wall:enc(LAYM?layerArrays(0).wall:wall,BASEW),obj:enc(LAYM?layerArrays(0).obj:obj,BASEO),seen:enc(LAYM?layerArrays(0).seen:seen),reg:enc(LAYM?layerArrays(0).regMap:regMap),wid:CUR,layers:layerSaves(),lay:LAYER}}
 function save(){if(!running||!CUR)return;try{localStorage.setItem(WPRE+CUR,JSON.stringify(snapshot()))}catch(e){if(!storeWarn){storeWarn=1;toast('Browser storage is full. Delete a world from the title screen to keep saving',true)}return}
  const ws=worlds(),w=ws.find(x=>x.id===CUR);if(w){w.day=skyInfo().day;w.act=actOf(ACT);w.mode=MODE;w.last=Date.now();if(!w.tt||Date.now()-w.tt>20000){try{const c=document.createElement('canvas');c.width=c.height=96;const q=Math.min(cv.width,cv.height)*.32;c.getContext('2d').drawImage(cv,cv.width/2-q,cv.height/2-q,q*2,q*2,0,0,96,96);w.thumb=c.toDataURL('image/jpeg',.72);w.tt=Date.now()}catch(e){}}setWorlds(ws)}}
 function loadState(d){MODE=d.mode==='creative'?'creative':'survival';FLY=false;PEACE=false;LAYM=!!(d.ACT&&d.ACT.laym);BIGM=!!(d.ACT&&d.ACT.bigm);setZones();LAYER=0;LBUF=[null,null,null];gen(d.seed);const gw=wall.slice(),go=obj.slice();BASEW=gw;BASEO=go;const os=d.sz||256,sh=(W-os)/2,rm=k=>sh?((k/os|0)+sh)*W+(k%os)+sh:k;
- if(!sh){regMap.fill(0);seen.fill(0);dec(d.wall,wall,BASEW);dec(d.obj,obj,BASEO);dec(d.seen,seen);if(d.reg)dec(d.reg,regMap)}
+ if(!sh){regMap.fill(0);seen.fill(0);dec(d.wall,wall,BASEW);dec(d.obj,obj,BASEO);dec(d.seen,seen);if(d.reg)dec(d.reg,regMap);PWF=null;if(d.pw){if(d.pw.wall){dec(d.pw.wall,wall);dec(d.pw.obj,obj)}if(d.pw.floor){dec(d.pw.floor,floor);PWF={floor:d.pw.floor,out:d.pw.out}}if(d.pw.out)dec(d.pw.out,outdoor)}}
  else{const tw=new Uint8Array(os*os),to=new Uint8Array(os*os),ts=new Uint8Array(os*os);unb64(d.wall,tw);unb64(d.obj,to);unb64(d.seen,ts);for(let y=0;y<os;y++)for(let x=0;x<os;x++){const a=y*os+x,b=(y+sh)*W+x+sh;wall[b]=tw[a];obj[b]=to[a];seen[b]=ts[a]}}
  resetPX();Object.assign(P,d.P);if(sh){P.x+=sh;P.y+=sh}Object.assign(INV,d.INV);S=d.S||{};ms=d.ms||{};ACT=d.ACT||{};time=d.time||0;(d.M||[]).forEach(([i,m])=>{const k=rm(+i);M.set(k,m);machT[k]=m.t});
  if(sh){(ACT.nests||[]).forEach(n=>n.i=rm(n.i));(ACT.sap||[]).forEach(q=>q.i=rm(q.i))}
@@ -4263,7 +4263,7 @@ function skBuy(n){const id=n.id,cost=n.cost||1;if(skState(n)!=='av')return;if(id
 // ---- save backup / restore + offline app ----
 (function(){
  const keys=()=>Object.keys(localStorage).filter(k=>k.startsWith('underlight'));
- $('bBak').onclick=async()=>{try{if(running)save()}catch(e){}const data={app:'mend',v:1,at:new Date().toISOString(),store:{}};for(const k of keys())data.store[k]=localStorage.getItem(k);
+ $('bBak').onclick=async()=>{if(running){toast('Back up from the title screen');return}const data={app:'mend',v:2,at:new Date().toISOString(),store:{}};for(const k of keys()){let v=localStorage.getItem(k);if(k.startsWith('underlight-world-')){try{v=portableize(v)}catch(e){}}data.store[k]=v}try{titleRegen()}catch(e){}
   const n=Object.keys(data.store).filter(k=>k.startsWith('underlight-world-')).length;if(!n){toast('No worlds to back up yet');return}
   const name='mend-saves-'+new Date().toISOString().slice(0,10)+'.json',txt=JSON.stringify(data),file=new File([txt],name,{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mend saves'});toast('Backed up '+n+' world'+(n===1?'':'s'));return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -4426,6 +4426,15 @@ function cityFix(){const C=ACT.city;if(!C||!C.reps)return;const lampSet=new Set(
   if(spot<0)continue;const x=spot%W,y=spot/W|0;for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){const j=yy*W+xx;if(!machT[j]&&wall[j]&&wall[j]!==22)wall[j]=0}
   const old=r.i;used.delete(old);r.i=spot;used.add(spot);obj[spot]=want;if(lampSet.has(old))obj[old]=20;else if(obj[old]===want&&old!==spot)obj[old]=0}}
 let CFT=0;function cityFixTick(dt){CFT-=dt;if(CFT>0)return;CFT=3;if(ACT.city&&(!LAYM||LAYER===0))cityFix()}
+
+// ---- portable worlds: a backup carries the complete map, so it loads the same on any device ----
+var PWF=null;
+function portableize(json){const d=JSON.parse(json);if(!d||!d.seed||(d.sz&&d.sz!==W))return json;
+ LAYM=!!(d.ACT&&d.ACT.laym);BIGM=!!(d.ACT&&d.ACT.bigm);setZones();LAYER=0;LBUF=[null,null,null];gen(d.seed);
+ const bw=wall.slice(),bo=obj.slice(),aw=new Uint8Array(W*H),ao=new Uint8Array(W*H);
+ if(d.pw&&d.pw.wall){dec(d.pw.wall,aw);dec(d.pw.obj,ao)}else{dec(d.wall,aw,bw);dec(d.obj,ao,bo)}
+ d.pw={wall:enc(aw),obj:enc(ao),floor:(d.pw&&d.pw.floor)||enc(floor),out:(d.pw&&d.pw.out)||enc(outdoor)};return JSON.stringify(d)}
+function titleRegen(){if(running)return;try{LAYM=false;BIGM=false;setZones();gen(Math.floor(Math.random()*1e9))}catch(e){}}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
