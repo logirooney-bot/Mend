@@ -822,12 +822,12 @@ const RECIPES=[
  {g:'Machines',n:'Depot',d:'Holds 150. Walk past to collect',cost:{wood:6,stone:4,ironbar:2},run:()=>INV.depot++},
  {g:'Machines',n:'Vault',d:'Holds 400. Walk past to collect',cost:{lumitebar:4,ironplate:2,stone:6},show:()=>!!ACT.b1,run:()=>INV.vault++},
  {g:'Machines',n:'Beacon',d:'Big light: slimes can\'t spawn or linger near it',cost:{copperbar:3,stone:6,gel:4},show:()=>!!ACT.b1,run:()=>INV.beacon++},
- {g:'Machines',n:'Drill Mk II',d:'Twice as fast, holds 10, also drills deepstone and lumite',cost:{gear:2,copperbar:2,jelly:2},show:()=>!!ACT.u_drill2,run:()=>INV.drill2++},
- {g:'Machines',n:'Splitter',d:'Sends items forward, left and right in turn',cost:{copperbar:2,stone:2,jelly:1},show:()=>!!ACT.u_splitter,run:()=>INV.splitter++},
- {g:'Machines',n:'Turret',d:'Burns coal to shoot slimes within 6 tiles',cost:{ironplate:3,gear:1,jelly:2},show:()=>!!ACT.u_turret,run:()=>INV.turret++},
- {g:'Machines',n:'Relay lamp',d:'An old city lamp. Lights a wide area for good with no fuel; sentinels avoid it',cost:{ironplate:2,gear:1,crystal:1},show:()=>!!ACT.u_relay,run:()=>INV.relay++},
- {g:'Machines',n:'Pump',d:'Drains nearby water so you can build there. Burns coal',cost:{ironplate:3,gear:1,stone:6},show:()=>!!ACT.u_pump,run:()=>INV.pump++},
- {g:'Gear',n:'Diving helmet',d:'30s of air, faster swimming, full light underwater, steadier in currents',cost:{copperbar:6,ironbar:2,tidestone:3},show:()=>!!ACT.u_dive&&!P.dive,run:()=>{P.dive=1}},
+ {g:'Machines',n:'Drill Mk II',d:'Twice as fast, holds 10, also drills deepstone and lumite',cost:{gear:2,copperbar:2,jelly:2},show:()=>CREAT()||!!ACT.u_drill2,run:()=>INV.drill2++},
+ {g:'Machines',n:'Splitter',d:'Sends items forward, left and right in turn',cost:{copperbar:2,stone:2,jelly:1},show:()=>CREAT()||!!ACT.u_splitter,run:()=>INV.splitter++},
+ {g:'Machines',n:'Turret',d:'Burns coal to shoot slimes within 6 tiles',cost:{ironplate:3,gear:1,jelly:2},show:()=>CREAT()||!!ACT.u_turret,run:()=>INV.turret++},
+ {g:'Machines',n:'Relay lamp',d:'An old city lamp. Lights a wide area for good with no fuel; sentinels avoid it',cost:{ironplate:2,gear:1,crystal:1},show:()=>CREAT()||!!ACT.u_relay,run:()=>INV.relay++},
+ {g:'Machines',n:'Pump',d:'Drains nearby water so you can build there. Burns coal',cost:{ironplate:3,gear:1,stone:6},show:()=>CREAT()||!!ACT.u_pump,run:()=>INV.pump++},
+ {g:'Gear',n:'Diving helmet',d:'30s of air, faster swimming, full light underwater, steadier in currents',cost:{copperbar:6,ironbar:2,tidestone:3},show:()=>CREAT()||!!ACT.u_dive&&!P.dive,run:()=>{P.dive=1}},
  {g:'Gear',n:'Tidal blade',d:'Hits for 14',cost:{lumitebar:4,wyrmscale:6,tidestone:4},show:()=>!!ACT.b3&&P.sword<14,run:()=>{P.sword=14;toolCache={}}},
  {g:'Gear',n:'Wyrmscale vest',d:'+4 max health',cost:{wyrmscale:8,gel:6},show:()=>!!ACT.b3&&!P.vest,run:()=>{P.vest=1;P.max+=4;P.hp+=4}},
  {g:'Gear',n:'Torches ×3',cost:{wood:1,coal:1},nb:1,run:()=>INV.torch+=3},
@@ -876,8 +876,8 @@ RECIPES.push(...TIERED('axe','axe','axe',[{wood:5},{copperbar:3,wood:2},{ironpla
  {g:'Machines',n:'Press',d:'Presses iron bars into plates, or plates into gears',cost:{ironbar:6,stone:8,copperbar:2},run:()=>INV.press++},
  {g:'Machines',n:'Generator',d:'Burns coal to power every machine within 8 tiles. No wires needed',cost:{ironplate:4,stone:10,copperbar:2},run:()=>INV.generator++},
  {g:'Machines',n:'Power pole',d:'Carries power 6 tiles further',cost:{copperbar:1,wood:3},run:()=>INV.pole++},
- {g:'Machines',n:'Rails ×8',d:'Track for minecarts',cost:{ironbar:1,wood:2},show:()=>!!ACT.u_rail,run:()=>INV.rail+=8},
- {g:'Machines',n:'Cart station',d:'One at each end of a track. A cart carries items between them',cost:{ironplate:2,wood:6},show:()=>!!ACT.u_rail,run:()=>INV.station++});
+ {g:'Machines',n:'Rails ×8',d:'Track for minecarts',cost:{ironbar:1,wood:2},show:()=>CREAT()||!!ACT.u_rail,run:()=>INV.rail+=8},
+ {g:'Machines',n:'Cart station',d:'One at each end of a track. A cart carries items between them',cost:{ironplate:2,wood:6},show:()=>CREAT()||!!ACT.u_rail,run:()=>INV.station++});
 for(const r of RECIPES){if(r.g==='Basics')r.g=r.n==='Workbench'?'Building':'Tools';else if(r.g==='Gear'){if(/pickaxe|sword|blade/.test(r.n))r.g='Tools';else if(/vest/.test(r.n))r.g='Armor'}
  if(['Crate','Depot','Vault','Beacon'].includes(r.n))r.g='Building'}
 for(let k=RECIPES.length-1;k>=0;k--){const r=RECIPES[k];if(['Conveyor ×4','Splitter','Press','Generator','Power pole'].includes(r.n))RECIPES.splice(k,1);else if(r.n==='Drill'){r.n='Quarry';r.d='Sits on an ore vein and slowly fills with ore (holds 30). Collect it by walking past';delete r.cost.stone;r.cost={stone:10,copperbar:4,wood:4}}else if(r.n==='Drill Mk II'){r.n='Quarry Mk II';r.d='Faster, holds 50, works on deepstone and lumite'}else if(r.n==='Smelter'){r.n='Forge';r.d='Turns ore into bars while you explore. Upgrade it to make plates and gears';r.g='Building'}else if(r.n==='Turret'||r.n==='Pump'||r.n==='Quarry')r.g='Building'}
@@ -1191,9 +1191,9 @@ function drawCraft(){
  $('inv').innerHTML='';
  $('tools').textContent=gearLine();
  const bn=CREAT()||benchNear(),all=RECIPES.filter(r=>(!r.show||r.show())&&knownR(r));
- let h=`<div class="ctabs">${CTABS.map(t=>{const n=all.filter(r=>r.g===t&&afford(r.cost)&&stOk(r,bn)&&(CREAT()||benchT()>=needBench(r))).length;return`<button class="ctab ${CTAB===t?'on':''}" data-t="${t}">${t}${n?` <i>${n}</i>`:''}</button>`}).join('')}</div>`;
+ let h=`<div class="ctabs">${CTABS.map(t=>{const n=all.filter(r=>tabOf(r)===t&&afford(r.cost)&&stOk(r,bn)&&(CREAT()||benchT()>=needBench(r))).length;return`<button class="ctab ${CTAB===t?'on':''}" data-t="${t}">${t}${n?` <i>${n}</i>`:''}</button>`}).join('')}</div>`;
  if(!bn&&CTAB!=='Food'&&CTAB!=='Potions')h+='<p class="bnote">Stand near a workbench to craft tools and machines. Craft one from 8 wood (Building tab) and place it.</p>';
- const list=all.filter(r=>r.g===CTAB);if(!list.length)h+='<p style="color:var(--dim)">Nothing to make here yet.</p>';
+ const list=all.filter(r=>tabOf(r)===CTAB);if(!list.length)h+='<p style="color:var(--dim)">Nothing to make here yet.</p>';
  list.forEach(r=>{const nbt=CREAT()?0:needBench(r),tOk=benchT()>=nbt,ok=afford(r.cost)&&stOk(r,bn)&&tOk,pin=ACT.track===r.n;h+=`<div class="rcw"><button class="rc" data-n="${r.n}" ${ok?'':'disabled'}><span>${r.n}${r.tm?` <small style="color:var(--dim)">(${r.tm}s by hand)</small>`:''}</span><span class="d">${!tOk?`<span style="color:#ff8a7a">Needs a tier ${nbt} workbench (tap your workbench to upgrade)</span>`:!stOk(r,bn)?(r.st?'Needs a '+STN[r.st]+' nearby (tap it to open)':'Needs a workbench nearby'):r.d||''}</span><span class="c">${costHTML(r.cost)}</span><i class="cp" hidden></i></button><button class="pin ${pin?'on':''}" data-n="${r.n}">${pin?'Tracking':'Track'}</button></div>`});
  $('recipes').innerHTML=h;
  $('recipes').querySelectorAll('.ctab').forEach(b=>b.onclick=()=>{CTAB=b.dataset.t;sfx('click');drawCraft()});
@@ -2768,7 +2768,7 @@ Object.assign(ITEM_TEX,{
  chime:icon(g=>{g.fillStyle='#14101a';g.fillRect(3,1,10,2);g.fillStyle='#c8e0f0';for(let k=0;k<3;k++)g.fillRect(4+k*3,3,2,7+k*2);g.fillStyle='#ffd060';g.fillRect(7,13,2,2)})});
 const SKYBP=['cloak','rootbow','silk','sunlamp','skybrick','chime','cape'];
 const SKYBPN={cloak:'Gale cloak',rootbow:'Rootbow',silk:'Skysilk lining',sunlamp:'Sun lantern',skybrick:'Skystone bricks',chime:'Wind chime',cape:'Skyforged cape'};
-const sbp=k=>!!(ACT.sky2&&ACT.sky2.bp&&ACT.sky2.bp[k]);
+const sbp=k=>CREAT()||!!(ACT.sky2&&ACT.sky2.bp&&ACT.sky2.bp[k]);
 RECIPES.push(
  {g:'Gear',n:'Gale cloak',d:'Dash further, and glide over open sky while you dash',cost:{cloudsilk:6,skystone:4,heartshard:1},show:()=>sbp('cloak')&&!P.cloak,run:()=>{P.cloak=1}},
  {g:'Gear',n:'Rootbow',d:'Fires seeking thorns for 16 up to 10 tiles away. Needs no ammo',cost:{wood:6,cloudsilk:3,sunshard:1},show:()=>sbp('rootbow')&&(P.bow||0)<5,run:()=>{P.bow=5;slotBow()}},
@@ -3521,7 +3521,7 @@ function fishPress(){const wx=(mouse.x+camX)/T,wy=(mouse.y+camY)/T;
  if(!fishSpot(wx,wy)){toast(regMap[Math.floor(P.y)*W+Math.floor(P.x)]===6?'Cast into water, or down into the clouds off an island edge':'Cast your line into water');return}
  FSH={x:wx,y:wy,st:'wait',t:((P.rod>=2?1.5:2.2)+Math.random()*(P.rod>=2?2.5:3.5))*(S.v2?.5:1)};sfx('swing');burst(wx,wy,'#bfe8ff',5);if(!ACT.fishTip){ACT.fishTip=1;toast('Wait for the bobber to dip, then tap fast to hook the fish')}else if(floor[Math.floor(wy)*W+Math.floor(wx)]===F.SKYV&&!ACT.koiTip){ACT.koiTip=1;toast('Sky koi swim in the clouds below the islands. Cast down and wait')}}
 // ---- the main tick ----
-function itemTick(dt){hsTick(dt,performance.now()/1000);skTick(dt);sorterTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
+function itemTick(dt){hsTick(dt,performance.now()/1000);skTick(dt);sorterTick(dt);oldTrackTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
  if(P.food&&P.food.t>0&&!BOSSON()){P.food.t-=dt;if(P.food.t<=0){toast(FOODS[P.food.k].n+' wore off');P.food=null}}
  const pb=PB();for(const k in pb){if(pb[k]>0){pb[k]-=dt;if(pb[k]<=0){delete pb[k];toast((POTS['p_'+k]||{n:'Potion'}).n+' wore off')}}}
  const h=held(),pressed=act==='mine'&&mouse.on&&running&&!paused&&!DESC,edge=pressed&&!ITM.prev;ITM.prev=pressed;
@@ -4376,6 +4376,20 @@ function tidyMigrate(){let msg=[];
  else if(INV.shield>0&&!ACT.off&&!ACT.tidyv){ACT.off='shield'}
  ACT.tidyv=1;if(msg.length)setTimeout(()=>msg.forEach(m=>toast(m)),1200);try{drawHotbar();updOff()}catch(e){}}
 let SORTT=0;function sorterTick(dt){SORTT-=dt;if(SORTT>0)return;SORTT=4;let n=0;for(let i=0;i<obj.length;i++)if(obj[i]===67){obj[i]=0;n++}if(n){INV.wood=(INV.wood||0)+6*n;INV.ironbar=(INV.ironbar||0)+2*n;INV.copperbar=(INV.copperbar||0)+2*n;toast('A leftover sorter was removed; you got its materials back')}}
+
+// ---- craft tabs: machines and blocks live in Building ----
+const tabOf=r=>(r.g==='Machines'||r.g==='Blocks')?'Building':r.g;
+// ---- abandoned mine tracks in the Stone Halls (teach Rails and Cart station) ----
+function placeOldTracks(){if(ACT.oldtr||LAYER!==0)return;ACT.oldtr=1;const Z=ZONES||[[42],[61],[91]],inner=Z[1][0],outer=Z[2][0],R0=(inner+outer)/2;let placed=0;const off=Math.random()*Math.PI*2;
+ const bad=i=>machT[i]||M.has(i)||obj[i]||floor[i]===F.DWATER||floor[i]===F.WATER||floor[i]===14||floor[i]===17||(F.SKYV!==undefined&&floor[i]===F.SKYV);
+ const far=(x,y)=>[LAIR,CHAM].concat(RUINS||[]).every(o=>!o||Math.hypot(o.x-x,o.y-y)>10)&&Math.hypot(x-CX,y-CY)>inner+3;
+ for(let k=0;k<24&&placed<3;k++){const an=off+k*(Math.PI*2/24)*7,r=R0+(Math.random()-.5)*(outer-inner-12),cx=Math.round(CX+Math.cos(an)*r),cy=Math.round(CY+Math.sin(an)*r);if(!far(cx,cy))continue;
+  let ok=true;for(let y=cy-2;y<=cy+2&&ok;y++)for(let x=cx-6;x<=cx+6;x++){const i=y*W+x;if(x<1||y<1||x>=W-1||y>=H-1||bad(i)){ok=false;break}}if(!ok)continue;
+  for(let x=cx-5;x<=cx+5;x++){const i=cy*W+x;wall[i]=0;obj[i]=12}for(let x=cx-1;x<=cx+1;x++){wall[(cy-1)*W+x]=0;wall[(cy+1)*W+x]=0}
+  obj[cy*W+cx]=13;placed++;(ACT.oldtrs=ACT.oldtrs||[]).push(cy*W+cx)}
+ try{save()}catch(e){}}
+let OTT=0;function oldTrackTick(dt){OTT-=dt;if(OTT>0)return;OTT=1;if(LAYER===0&&!ACT.oldtr&&running&&!DESC)placeOldTracks();
+ if(!ACT.u_rail&&!ACT.carttip&&LAYER===0){const px=Math.floor(P.x),py=Math.floor(P.y);for(let y=py-5;y<=py+5;y++)for(let x=px-5;x<=px+5;x++)if(obj[y*W+x]===13){ACT.carttip=1;toast('An old minecart sits on a broken track. Break it to learn how it was built');return}}}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
