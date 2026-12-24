@@ -240,7 +240,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
  <div class="row" style="margin-top:8px"><button class="big alt" id="bArt">World art: Enhanced</button><button class="big alt" id="bWea">Weather: On</button><button class="big alt" id="bFps">FPS counter: Off</button><button class="big alt" id="bAuto">Auto tool: On</button></div>
  <div class="row hidden" id="csRow" style="margin-top:8px"></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bBak">Back up saves</button><button class="big alt" id="bRes">Restore saves</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
- <div class="appv"><span id="appvT">Mend v21</span><button class="big alt" id="bUpd">Check for update</button></div>
+ <div class="appv"><span id="appvT">Mend v22</span><button class="big alt" id="bUpd">Check for update</button></div>
  <details class="how"><summary>How to play</summary>
  <dl class="ctl">
   <dt>Move</dt><dd>WASD or arrows · on touch, the stick at bottom left</dd>
@@ -343,7 +343,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
 <div class="ov hidden" id="mapov"><div class="panel" style="width:auto">
  <div class="row"><h2 style="margin:0">Map</h2><button class="big alt cls" style="margin-left:auto">Close</button></div>
  <canvas id="bigmap" width="512" height="512" style="margin-top:10px"></canvas>
- <div id="mapleg"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb547"></i>Camp</span><span><i style="background:#ff3b5c"></i>Queen's lair</span><span><i style="background:#e6c050"></i>Depot</span><span><i style="background:#7ff0ff"></i>Beacon</span><span><i style="background:#b49cff"></i>Ruin</span><span><i style="background:#d65ac8"></i>Nest</span><span><i style="background:#7ff0ff"></i>Crystal chamber</span><span><i style="background:#4a2263"></i>Gloam veil</span><span><i style="background:#ffd66e"></i>Last city lamps</span><span><i style="background:#6ee6ff"></i>Last city repairs</span></div>
+ <div id="mapleg"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb547"></i>Camp</span><span><i style="background:#ff3b5c"></i>Queen's lair</span><span><i style="background:#e6c050"></i>Depot</span><span><i style="background:#7ff0ff"></i>Beacon</span><span><i style="background:#b49cff"></i>Ruin</span><span><i style="background:#d65ac8"></i>Nest</span><span><i style="background:#7ff0ff"></i>Crystal chamber</span><span><i style="background:#4a2263"></i>Gloam veil</span><span><i style="background:#ffd66e"></i>Last city lamps</span><span><i style="background:#6ee6ff"></i>Last city repairs</span><span id="lgMend" style="display:none"><i style="background:#5aff6e"></i>Old Waystation</span></div>
 </div></div>
 <style>
 #altGrid{display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center;margin:14px 0;padding:16px;background:#2a1c30;border:2px solid #4b2a6b}
@@ -4648,9 +4648,10 @@ function renderMend(){const m=ACT.mw;$('mdT').textContent=MEND1.name;
  $('mdB').innerHTML=(ready?'<button class="big" id="mdBuild">Build '+s.n+'</button>':'<button class="big" id="mdGive">Deliver</button>')+'<button class="big alt" id="mdClose">Close</button>';
  $('mdClose').onclick=closeMend;if(ready)$('mdBuild').onclick=mendBuild;else $('mdGive').onclick=()=>{const n=mendPull(true);toast(n?'Delivered '+n.toLocaleString()+' items':'Nothing it needs in your bag or nearby storage');renderMend();try{drawHotbar()}catch(e){}}}
 function mendTick(dt){if(!running)return;MENDT-=dt;if(MENDT>0)return;MENDT=2;
+ {const e=$('lgMend');if(e)e.style.display=(ACT.mw&&ACT.mw.st<3)?'':'none'}
  if(LAYER!==0){if(ACT.b1&&!ACT.mw&&!ACT.mwtip){ACT.mwtip=1;toast('Something on the surface is waiting to be mended. Head up to find it.')}return}if(!ACT.mw){if(ACT.b1)mendPlace();return}mendFloor();placeTrader();
  if(mendStores().length&&mendPull(false)>0&&!$('mendp').classList.contains('hidden'))renderMend()}
-function mendMarks(){const m=ACT.mw;if(!m||m.st>=3||(LAYM&&LAYER!==0))return [];return [[(m.y+5)*W+m.x,[255,150,60]]]}
+function mendMarks(){const m=ACT.mw;if(!m||m.st>=3||(LAYM&&LAYER!==0))return [];return [[(m.y+5)*W+m.x,[90,255,110]]]}
 
 function drawMendObj(o,i,sx,sy,now){const u=T,cx=sx+u/2;
  if(o===79){const ready=mendDone(),st=ACT.mw?ACT.mw.st:0;
@@ -4756,7 +4757,7 @@ function placeTrader(){const m=ACT.mw;if(!m||m.st<1||m.tr)return;for(const [dx,d
 function lookSection(){const k=ACT.skin&&skinOwned(ACT.skin)?ACT.skin:'wander',n=SKO.filter(skinOwned).length;return `<div class="looksec"><span>Look: <b>${SKINS[k].n}</b> <i>(${n}/${SKO.length})</i></span><button class="big alt" onclick="openWard()">Wardrobe</button></div>`}
 
 // ---- app version + update check ----
-const APPV=21;var SWREG=null,UPDPEND=false;
+const APPV=22;var SWREG=null,UPDPEND=false;
 $('bUpd').onclick=async()=>{const t=$('appvT');if(!SWREG){t.textContent='Mend v'+APPV+' · updates only in the installed app';return}
  t.textContent='Mend v'+APPV+' · checking…';try{await SWREG.update();const r=await fetch('index.html',{cache:'no-store'});const tx=await r.text();const m=tx.match(/const APPV=(\d+)/);const v=m?+m[1]:APPV;
   if(v>APPV){t.textContent='Updating to v'+v+'…';try{await SWREG.update()}catch(e){}setTimeout(()=>location.reload(),600)}else t.textContent='Mend v'+APPV+' · up to date'}catch(e){t.textContent='Mend v'+APPV+' · offline, try again later'}};
