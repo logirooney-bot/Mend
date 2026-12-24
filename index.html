@@ -15,6 +15,7 @@ canvas,img{-webkit-user-drag:none;user-drag:none}
 .tdlist{max-height:min(52vh,430px);overflow-y:auto;padding-right:4px}.tdrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #2e2836}.tdpv{width:44px;height:44px;background:#1a1620;border:1px solid #3a3444;border-radius:4px;image-rendering:pixelated;flex:none}
 .tdinfo{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}.tdinfo span{color:#a89fb4;font-size:12px}.tdrow .big{flex:none;min-width:78px;padding:8px 10px}.tdrow .big[disabled]{opacity:.4}.tok{color:#7fe08a!important}.tno{color:#e0806a!important}
 .looksec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:6px 8px;border:1px solid #3a3444;border-radius:5px;font-size:14px}.looksec i{color:#8a8296;font-style:normal;font-size:12px}.looksec .big{padding:6px 12px}
+.appv{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:13px;color:#8a8296}.appv .big{padding:6px 12px;font-size:13px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e0c10">
@@ -239,6 +240,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
  <div class="row" style="margin-top:8px"><button class="big alt" id="bArt">World art: Enhanced</button><button class="big alt" id="bWea">Weather: On</button><button class="big alt" id="bFps">FPS counter: Off</button><button class="big alt" id="bAuto">Auto tool: On</button></div>
  <div class="row hidden" id="csRow" style="margin-top:8px"></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bBak">Back up saves</button><button class="big alt" id="bRes">Restore saves</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
+ <div class="appv"><span id="appvT">Mend v21</span><button class="big alt" id="bUpd">Check for update</button></div>
  <details class="how"><summary>How to play</summary>
  <dl class="ctl">
   <dt>Move</dt><dd>WASD or arrows · on touch, the stick at bottom left</dd>
@@ -1376,7 +1378,7 @@ let confirmNew=false;
 function resetConfirm(){confirmNew=false;$('bNew').textContent='New world'}
 $('bNew').onclick=openModePick;
 $('bCont').onclick=()=>{if(running)begin()};
-$('bMenu').onclick=()=>{if(!running)return;save();closePanels();paused=true;act=null;$('resumeRow').classList.remove('hidden');drawWorlds();drawCsRow();$('title').classList.remove('hidden')};
+$('bMenu').onclick=()=>{if(!running)return;save();if(UPDPEND){location.reload();return}closePanels();paused=true;act=null;$('resumeRow').classList.remove('hidden');drawWorlds();drawCsRow();$('title').classList.remove('hidden')};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
 let wDel=null,wRen=null;
@@ -4323,7 +4325,8 @@ function skBuy(n){const id=n.id,cost=n.cost||1;if(skState(n)!=='av')return;if(id
   for(const k in d.store){if(k==='underlight-worlds')continue;if(k.startsWith('underlight-world-')||!localStorage.getItem(k))localStorage.setItem(k,d.store[k])}
   const ids=new Set(inW.map(w=>w.id));localStorage.setItem('underlight-worlds',JSON.stringify([...inW,...cur.filter(w=>!ids.has(w.id))]));
   location.reload()};
- if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').then(r=>{SWREG=r;try{r.update()}catch(e){}}).catch(()=>{});
+  let swRel=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swRel)return;swRel=true;if(!running){location.reload()}else{try{save()}catch(e){}toast('Mend updated. It will load next time you return to the title screen.');UPDPEND=true}})}
 })();
 
 // ---- touch mining: smart target, aim box, progress ring above the player ----
@@ -4586,7 +4589,7 @@ function mendSiteOK(cx,cy){if(cx<10||cy<10||cx>W-10||cy>H-10)return -1;let sc=0;
   if((floor[i]===F.WATER||floor[i]===F.DWATER)&&Math.abs(x-cx)<=7&&y>=cy-5&&y<=cy+6)return -1;if(seen[i]&&!wall[i])sc+=4;if(outdoor[i])sc+=2}
  if(typeof LAIR!=='undefined'&&LAIR&&Math.hypot(cx-LAIR.x,cy-LAIR.y)<18)return -1;return sc}
 function mendPlace(){const MR0=26+MMW();let best=null,bs=1e9;
- for(let r=MR0+9;r<=MR0+22;r+=2)for(let k=0;k<40;k++){const a=k/40*6.283+r*.37,x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r),s=mendSiteOK(x,y);if(s>=0&&s<bs){bs=s;best={x,y}}}
+ for(const [r0,r1] of [[MR0+9,MR0+22],[MR0+23,MR0+44]]){for(let r=r0;r<=r1;r+=2)for(let k=0;k<40;k++){const a=k/40*6.283+r*.37,x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r),s=mendSiteOK(x,y);if(s>=0&&s<bs){bs=s;best={x,y}}}if(best)break}
  if(!best)return false;const {x:cx,y:cy}=best;
  ACT.mw={x:cx,y:cy,st:0,got:{}};
  for(let y=cy-5;y<=cy+6;y++)for(let x=cx-7;x<=cx+7;x++){const i=y*W+x;wall[i]=0;if(obj[i]===75||obj[i]===8)obj[i]=0}
@@ -4645,7 +4648,7 @@ function renderMend(){const m=ACT.mw;$('mdT').textContent=MEND1.name;
  $('mdB').innerHTML=(ready?'<button class="big" id="mdBuild">Build '+s.n+'</button>':'<button class="big" id="mdGive">Deliver</button>')+'<button class="big alt" id="mdClose">Close</button>';
  $('mdClose').onclick=closeMend;if(ready)$('mdBuild').onclick=mendBuild;else $('mdGive').onclick=()=>{const n=mendPull(true);toast(n?'Delivered '+n.toLocaleString()+' items':'Nothing it needs in your bag or nearby storage');renderMend();try{drawHotbar()}catch(e){}}}
 function mendTick(dt){if(!running)return;MENDT-=dt;if(MENDT>0)return;MENDT=2;
- if(LAYER!==0)return;if(!ACT.mw){if(ACT.b1)mendPlace();return}mendFloor();placeTrader();
+ if(LAYER!==0){if(ACT.b1&&!ACT.mw&&!ACT.mwtip){ACT.mwtip=1;toast('Something on the surface is waiting to be mended. Head up to find it.')}return}if(!ACT.mw){if(ACT.b1)mendPlace();return}mendFloor();placeTrader();
  if(mendStores().length&&mendPull(false)>0&&!$('mendp').classList.contains('hidden'))renderMend()}
 function mendMarks(){const m=ACT.mw;if(!m||m.st>=3||(LAYM&&LAYER!==0))return [];return [[(m.y+5)*W+m.x,[255,150,60]]]}
 
@@ -4751,6 +4754,12 @@ function drawTraderObj(i,sx,sy,now){const u=T,cx=sx+u/2,bob=Math.sin(now*2)*u*.0
 function placeTrader(){const m=ACT.mw;if(!m||m.st<1||m.tr)return;for(const [dx,dy] of [[2,5],[-2,5],[3,5],[-3,5],[2,6]]){const i=(m.y+dy)*W+m.x+dx;if(!wall[i]&&!obj[i]&&!machT[i]){obj[i]=81;m.tr=i;return}}}
 
 function lookSection(){const k=ACT.skin&&skinOwned(ACT.skin)?ACT.skin:'wander',n=SKO.filter(skinOwned).length;return `<div class="looksec"><span>Look: <b>${SKINS[k].n}</b> <i>(${n}/${SKO.length})</i></span><button class="big alt" onclick="openWard()">Wardrobe</button></div>`}
+
+// ---- app version + update check ----
+const APPV=21;var SWREG=null,UPDPEND=false;
+$('bUpd').onclick=async()=>{const t=$('appvT');if(!SWREG){t.textContent='Mend v'+APPV+' · updates only in the installed app';return}
+ t.textContent='Mend v'+APPV+' · checking…';try{await SWREG.update();const r=await fetch('index.html',{cache:'no-store'});const tx=await r.text();const m=tx.match(/const APPV=(\d+)/);const v=m?+m[1]:APPV;
+  if(v>APPV){t.textContent='Updating to v'+v+'…';try{await SWREG.update()}catch(e){}setTimeout(()=>location.reload(),600)}else t.textContent='Mend v'+APPV+' · up to date'}catch(e){t.textContent='Mend v'+APPV+' · offline, try again later'}};
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
