@@ -816,7 +816,7 @@ const RECIPES=[
  {g:'Basics',n:'Workbench',d:'Place it to craft tools and machines nearby',cost:{wood:8},nb:1,run:()=>INV.bench++},
  {g:'Basics',n:'Wooden pickaxe',d:'Breaks stone, coal and copper',cost:{wood:6},show:()=>!P.pick,run:()=>{P.pick=1;INV.pick=1;toolCache={}}},
  {g:'Basics',n:'Wooden sword',d:'Hits for 1, with heavy hits',cost:{wood:5},show:()=>!P.sword,run:()=>{P.sword=1;INV.sword=1;toolCache={}}},
- {g:'Machines',n:'Conveyor ×4',d:'Carries items the way it faces',cost:{stone:2,copperbar:1},run:()=>INV.conveyor+=4},
+ {g:'Machines',n:'Conveyor ×4',d:'Carries items the way its arrow points. Quarries drop ore onto a belt touching them; lead the belts into a crate, vault or cart station. Rotate (R) before placing',cost:{stone:2,copperbar:1},run:()=>INV.conveyor+=4},
  {g:'Machines',n:'Drill',d:'Sits on stone, coal, copper or iron. Burns 1 coal per 10 ores; coal drills fuel themselves',cost:{stone:10,copperbar:4,wood:4},run:()=>INV.drill++},
  {g:'Machines',n:'Smelter',d:'Turns ore plus coal into bars. Your first source of bars',cost:{stone:12,coal:4},run:()=>INV.smelter++},
  {g:'Machines',n:'Crate',d:'Holds 40. Walk past to collect',cost:{wood:6},run:()=>INV.crate++},
@@ -881,7 +881,7 @@ RECIPES.push(...TIERED('axe','axe','axe',[{wood:5},{copperbar:3,wood:2},{ironpla
  {g:'Machines',n:'Cart station',d:'Put one right next to a quarry and another back at camp, then join them with rails (side to side, no diagonals). The cart brings the ore home. Tracks can branch, so many mines can send to one station',cost:{ironplate:2,wood:6},show:()=>CREAT()||!!ACT.u_rail,run:()=>INV.station++});
 for(const r of RECIPES){if(r.g==='Basics')r.g=r.n==='Workbench'?'Building':'Tools';else if(r.g==='Gear'){if(/pickaxe|sword|blade/.test(r.n))r.g='Tools';else if(/vest/.test(r.n))r.g='Armor'}
  if(['Crate','Depot','Vault','Beacon'].includes(r.n))r.g='Building'}
-for(let k=RECIPES.length-1;k>=0;k--){const r=RECIPES[k];if(['Conveyor ×4','Splitter','Press','Generator','Power pole'].includes(r.n))RECIPES.splice(k,1);else if(r.n==='Drill'){r.n='Quarry';r.d='Sits on an ore vein and slowly fills with ore (holds 30). Collect it by walking past';delete r.cost.stone;r.cost={stone:10,copperbar:4,wood:4}}else if(r.n==='Drill Mk II'){r.n='Quarry Mk II';r.d='Faster, holds 50, works on deepstone and lumite'}else if(r.n==='Smelter'){r.n='Forge';r.d='Turns ore into bars while you explore. Upgrade it to make plates and gears';r.g='Building'}else if(r.n==='Turret'||r.n==='Pump'||r.n==='Quarry')r.g='Building'}
+for(let k=RECIPES.length-1;k>=0;k--){const r=RECIPES[k];if(['Splitter','Press','Generator','Power pole'].includes(r.n))RECIPES.splice(k,1);else if(r.n==='Drill'){r.n='Quarry';r.d='Sits on an ore vein and slowly fills with ore (holds 30). Collect it by walking past';delete r.cost.stone;r.cost={stone:10,copperbar:4,wood:4}}else if(r.n==='Drill Mk II'){r.n='Quarry Mk II';r.d='Faster, holds 50, works on deepstone and lumite'}else if(r.n==='Smelter'){r.n='Forge';r.d='Turns ore into bars while you explore. Upgrade it to make plates and gears';r.g='Building'}else if(r.n==='Turret'||r.n==='Pump'||r.n==='Quarry')r.g='Building'}
 RECIPES.push({g:'Building',n:'Garden',d:'Plant saplings, glowcaps or crystal sprouts and harvest them days later',cost:{wood:6,dirt:4},run:()=>INV.garden++},{g:'Gear',n:'Glow torches ×4',d:'from glowcaps',cost:{wood:1,glowcap:1},nb:1,run:()=>INV.torch+=4});
 for(const r of RECIPES)if(r.g==='Machines')r.g='Building';
 const CTABS=['Tools','Armor','Building','Parts','Gear'];
@@ -960,7 +960,7 @@ function updForge(i,m,dt){if(!m.q)m.q=[];if(!m.out)m.out=[];
  if(!m.cur&&m.q.length&&m.out.length<30){for(let k=0;k<m.q.length;k++){const it=m.q[k],pr=forgeMake(m,it,m.q);if(!pr)continue;if(m.fuel<=0){if(m.coal<=0)break;m.coal--;m.fuel=(S.g4?3:2)*(S.g9?2:1)}m.fuel--;if(pr==='gear'){let n=0;m.q=m.q.filter(x=>x==='ironplate'&&n<2?(n++,false):true)}else m.q.splice(k,1);m.cur=pr;m.work=FORGE_SPD[m.tier||1];break}}
  for(let k=0;k<m.out.length;k++)if(pushAny(i,m,m.out[k])){m.out.splice(k,1);break}}
 function updQuarry(i,m,dt){const per=m.t===5?5:8,cap=m.t===5?50:30,ore=WT[wall[i]]?.drop[0];if(!ore)return;if(m.out<cap){m.tm+=dt*(S.g3?1.5:1)*machRate();if(m.tm>=per){m.tm=0;m.out++}}else m.tm=0;
- if(m.out>0){const x=i%W,y=i/W|0;for(let d=0;d<4;d++){const n=M.get((y+DIRS[d][1])*W+x+DIRS[d][0]);if(n&&(n.t===14||isStore(n.t))&&accept(n,ore)){m.out--;break}}}}
+ if(m.out>0){const x=i%W,y=i/W|0;for(let d=0;d<4;d++){const n=M.get((y+DIRS[d][1])*W+x+DIRS[d][0]);if(n&&(n.t===14||isStore(n.t)||(n.t===1&&!quarryFacing(n,(y+DIRS[d][1])*W+x+DIRS[d][0],i)))&&accept(n,ore)){m.out--;break}}}}
 // garden
 const PLANTS={sapling:{n:'Sapling',dur:180,give:()=>({wood:8,sapling:1})},glowcap:{n:'Glowcap',dur:216,give:()=>({glowcap:3})},sprout:{n:'Crystal sprout',dur:360,give:()=>Object.assign({crystal:3},Math.random()<.35?{sprout:1}:{}),need:()=>!!ACT.u_splitter}};
 function updGarden(m,dt){if(m.plant&&m.plant.t<m.plant.dur)m.plant.t+=dt*(S.v3?2:1)}
@@ -4399,6 +4399,9 @@ let OTT=0;function oldTrackTick(dt){OTT-=dt;if(OTT>0)return;OTT=1;if(LAYER===0&&
  if(!ACT.u_rail&&!ACT.carttip&&LAYER===0){const px=Math.floor(P.x),py=Math.floor(P.y);for(let y=py-5;y<=py+5;y++)for(let x=px-5;x<=px+5;x++)if(obj[y*W+x]===13){ACT.carttip=1;toast('An old minecart sits on a broken track. Break it to learn how it was built');return}}}
 
 function stationNearQuarry(i){const x=i%W,y=i/W|0;for(let d=0;d<4;d++){const n=M.get((y+DIRS[d][1])*W+x+DIRS[d][0]);if(n&&(n.t===2||n.t===5))return true}return false}
+
+// a belt pointing straight back into the quarry doesn't take from it
+function quarryFacing(n,ni,qi){const tx=ni%W+DIRS[n.d][0],ty=(ni/W|0)+DIRS[n.d][1];return ty*W+tx===qi}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
