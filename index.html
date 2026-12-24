@@ -878,7 +878,7 @@ RECIPES.push(...TIERED('axe','axe','axe',[{wood:5},{copperbar:3,wood:2},{ironpla
  {g:'Machines',n:'Generator',d:'Burns coal to power every machine within 8 tiles. No wires needed',cost:{ironplate:4,stone:10,copperbar:2},run:()=>INV.generator++},
  {g:'Machines',n:'Power pole',d:'Carries power 6 tiles further',cost:{copperbar:1,wood:3},run:()=>INV.pole++},
  {g:'Machines',n:'Rails ×8',d:'Track for minecarts. Rails connect side to side, not diagonally',cost:{ironbar:1,wood:2},show:()=>CREAT()||!!ACT.u_rail,run:()=>INV.rail+=8},
- {g:'Machines',n:'Cart station',d:'Put one right next to a quarry and another back at camp, then join them with rails (side to side, no diagonals). The cart brings the ore home',cost:{ironplate:2,wood:6},show:()=>CREAT()||!!ACT.u_rail,run:()=>INV.station++});
+ {g:'Machines',n:'Cart station',d:'Put one right next to a quarry and another back at camp, then join them with rails (side to side, no diagonals). The cart brings the ore home. Tracks can branch, so many mines can send to one station',cost:{ironplate:2,wood:6},show:()=>CREAT()||!!ACT.u_rail,run:()=>INV.station++});
 for(const r of RECIPES){if(r.g==='Basics')r.g=r.n==='Workbench'?'Building':'Tools';else if(r.g==='Gear'){if(/pickaxe|sword|blade/.test(r.n))r.g='Tools';else if(/vest/.test(r.n))r.g='Armor'}
  if(['Crate','Depot','Vault','Beacon'].includes(r.n))r.g='Building'}
 for(let k=RECIPES.length-1;k>=0;k--){const r=RECIPES[k];if(['Conveyor ×4','Splitter','Press','Generator','Power pole'].includes(r.n))RECIPES.splice(k,1);else if(r.n==='Drill'){r.n='Quarry';r.d='Sits on an ore vein and slowly fills with ore (holds 30). Collect it by walking past';delete r.cost.stone;r.cost={stone:10,copperbar:4,wood:4}}else if(r.n==='Drill Mk II'){r.n='Quarry Mk II';r.d='Faster, holds 50, works on deepstone and lumite'}else if(r.n==='Smelter'){r.n='Forge';r.d='Turns ore into bars while you explore. Upgrade it to make plates and gears';r.g='Building'}else if(r.n==='Turret'||r.n==='Pump'||r.n==='Quarry')r.g='Building'}
@@ -930,9 +930,14 @@ function drawPower(now){const it=held(),show=MT[it]||it==='pick';if(POWL.length)
 function pushAny(i,m,item){if(pushOut(i,m.d,item))return true;const x=i%W,y=i/W|0;for(let d=0;d<4;d++){if(d===m.d)continue;const nx=x+DIRS[d][0],ny=y+DIRS[d][1];if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=M.get(ny*W+nx);if(!n||n.t===1||n.t===6||n.t===13||n.br)continue;if(n.t===14&&n.mode==='recv'&&m.t===14)continue;if(accept(n,item)){if(isStore(n.t))milestone('auto');return true}}return false}
 // minecarts
 const CARTS=new Map();let routeT=0;
-function traceRoute(si){const x=si%W,y=si/W|0;for(let d=0;d<4;d++){const r=(y+DIRS[d][1])*W+x+DIRS[d][0];if(obj[r]!==12&&obj[r]!==13)continue;const path=[r],vis=new Set([si,r]);let cur=r;
-  for(let s=0;s<4000;s++){const cx=cur%W,cy=cur/W|0;for(let e=0;e<4;e++){const n=(cy+DIRS[e][1])*W+cx+DIRS[e][0];if(n!==si&&machT[n]===14)return{path,to:n}}
-   let nxt=-1;for(let e=0;e<4;e++){const n=(cy+DIRS[e][1])*W+cx+DIRS[e][0];if(!vis.has(n)&&(obj[n]===12||obj[n]===13)){nxt=n;break}}if(nxt<0)break;vis.add(nxt);path.push(nxt);cur=nxt}}return null}
+function traceRoute(si){// breadth-first search over the track network: finds the nearest Receive station, through any junctions
+ const isR=k=>obj[k]===12||obj[k]===13,x0=si%W,y0=si/W|0,prev=new Map(),q=[];let other=null;
+ for(let d=0;d<4;d++){const r=(y0+DIRS[d][1])*W+x0+DIRS[d][0];if(isR(r)&&!prev.has(r)){prev.set(r,-1);q.push(r)}}
+ const build=(end,to)=>{const path=[];for(let c=end;c!==-1;c=prev.get(c))path.push(c);path.reverse();return{path,to}};
+ for(let h=0;h<q.length&&h<8000;h++){const cur=q[h],cx=cur%W,cy=cur/W|0;
+  for(let e=0;e<4;e++){const n=(cy+DIRS[e][1])*W+cx+DIRS[e][0];if(n===si||machT[n]!==14)continue;const dm=M.get(n);if(dm&&dm.mode==='recv')return build(cur,n);if(!other)other=build(cur,n)}
+  for(let e=0;e<4;e++){const n=(cy+DIRS[e][1])*W+cx+DIRS[e][0];if(!prev.has(n)&&isR(n)){prev.set(n,cur);q.push(n)}}}
+ return other}
 function updCarts(dt){routeT-=dt;if(routeT<=0){routeT=1.2;for(const k of [...CARTS.keys()]){const m=M.get(k);if(!m||m.t!==14)CARTS.delete(k)}
   for(const [i,m] of M){if(m.t!==14)continue;if(m.mode!=='send'){m.route=null;continue}const c=CARTS.get(i);if(c&&c.p>0)continue;const r=traceRoute(i),dst=r&&M.get(r.to);
    if(!r||!dst||dst.mode!=='recv'){m.route=r&&dst?-2:null;if(c&&!c.n)CARTS.delete(i);continue}m.route=r.to;m.dist=r.path.length;if(!c)CARTS.set(i,{path:r.path,to:r.to,p:0,dir:0,load:{},n:0,wait:0});else{c.path=r.path;c.to=r.to}}}
