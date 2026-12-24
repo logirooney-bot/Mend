@@ -3284,7 +3284,7 @@ function useRuin(i){const r=RUINS.find(r=>r.y*W+r.x===i);if(!r)return;
  if(ACT['u_'+r.bp]){toast('You already learned this blueprint: '+BPN[r.bp][0]);return}
  ACT['u_'+r.bp]=1;sfx('altar');milestone('ruin');if(RUINS.every(q=>ACT['u_'+q.bp]))milestone('ruins3');burst(r.x+.5,r.y+.5,'#b49cff',30);shake=.2;drawHotbar();
  $('rwTitle').textContent='Blueprint recovered';$('rwSub').textContent='The ruin hums and hands over its knowledge.';
- $('rwList').innerHTML=`<div class="mrow"><b>${BPN[r.bp][0]}</b><span>${BPN[r.bp][1]} Craft it under Machines (C). Needs royal jelly from slime nests.</span></div>`;
+ $('rwList').innerHTML=`<div class="mrow"><b>${BPN[r.bp][0]}</b><span>${BPN[r.bp][1]}${r.bp==='splitter'?' Plant one in a garden: tap the garden and choose it.':' Craft it in the Building tab (C) at a workbench.'}</span></div>`;
  $('reward').classList.remove('hidden');paused=true;save()}
 // slimes going after machines
 function slimeTarget(e,dt){e.st=(e.st||0)-dt;if(e.tg&&(!M.has(e.tg.i)||M.get(e.tg.i).br))e.tg=null;
