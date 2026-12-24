@@ -1140,9 +1140,9 @@ cv.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){zoom(e.deltaY<0?1:-1)}e
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'){document.body.classList.add('touch');
   if(tryOpenMach(e.clientX,e.clientY))return;
-  if(aimId===null){aimId=e.pointerId;mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;autoArm(tapTile(e.clientX,e.clientY));act=AUTOARM?'mine':isPlace(held())?'build':'mine';if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0}
+  if(aimId===null){aimId=e.pointerId;mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;autoArm(tapTile(e.clientX,e.clientY));act=AUTOARM?'mine':isPlace(held())?'build':'mine';if(act==='mine')ITM.tap=true;if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0}
   return}
- mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;if(e.button===0&&tryOpenMach(e.clientX,e.clientY))return;if(e.button===2&&offAct()==='shield'&&!isPlace(HOT[selIdx]||null)){OFFB.rmb=true;cv.setPointerCapture(e.pointerId);return}act=e.button===2?'build':'mine';if(act==='mine'){const h0=HOT[selIdx]||null;if(!isPlace(h0))autoArm(tapTile(e.clientX,e.clientY));else{const k=tapTile(e.clientX,e.clientY);if(k!==null&&canMineAny(k))autoArm(k)}}if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0;cv.setPointerCapture(e.pointerId)});
+ mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;if(e.button===0&&tryOpenMach(e.clientX,e.clientY))return;if(e.button===2&&offAct()==='shield'&&!isPlace(HOT[selIdx]||null)){OFFB.rmb=true;cv.setPointerCapture(e.pointerId);return}act=e.button===2?'build':'mine';if(act==='mine'){const h0=HOT[selIdx]||null;if(!isPlace(h0))autoArm(tapTile(e.clientX,e.clientY));else{const k=tapTile(e.clientX,e.clientY);if(k!==null&&canMineAny(k))autoArm(k)}}if(act==='build'){buildTap=true;dragLast=null}else{mineTap=true;ITM.tap=true}placeCd=0;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{
  if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),mx=50;if(l>mx){dx*=mx/l;dy*=mx/l}joy.dx=dx/mx;joy.dy=dy/mx;$('knob').style.transform=`translate(${dx}px,${dy}px)`;return}
  if(e.pointerType==='touch'&&e.pointerId!==aimId)return;
@@ -1181,7 +1181,7 @@ function autoAim(){mouse.on=true;const it=held(),fl=Math.hypot(P.fx,P.fy)||1,ux=
  mouse.x=tx*T-camX;mouse.y=ty*T-camY}
 ab.addEventListener('pointerdown',e=>{e.preventDefault();if(!running||paused)return;document.body.classList.add('touch');try{ab.setPointerCapture(e.pointerId)}catch(_){}
  const f=facingTile();if(tryOpenMach((f.x+.5)*T-camX,(f.y+.5)*T-camY))return;
- actBtn=true;ab.classList.add('on');autoArm(null);autoAim();act=AUTOARM?'mine':isPlace(held())?'build':'mine';if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0});
+ actBtn=true;ab.classList.add('on');autoArm(null);autoAim();act=AUTOARM?'mine':isPlace(held())?'build':'mine';if(act==='mine')ITM.tap=true;if(act==='build'){buildTap=true;dragLast=null}else mineTap=true;placeCd=0});
 const abEnd=e=>{if(!actBtn)return;releaseAttack();actBtn=false;ab.classList.remove('on');act=null;mouse.on=false};ab.addEventListener('pointerup',abEnd);ab.addEventListener('pointercancel',abEnd);
 function updTouchUI(){const it=held();$('bRot').classList.toggle('hidden',!(MT[it]&&!isStore(MT[it])&&it!=='turret'));ab.textContent=it==='sword'?'Attack':it==='pick'?'Mine':it==='axe'?'Chop':it==='shovel'?'Dig':isPlace(it)?'Place':'Use'}
 
@@ -3202,7 +3202,7 @@ function drawAltar(){
  $('altGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzFlip(PZ.g,+b.dataset.k);PZ.moves++;
   if(PZ.g.every(v=>v)){PZ=null;closeAltar();shake=.35;const ax=LAIR.x+.5,ay=LAIR.y-6+.5;burst(ax,ay,'#ffd27a',30);burst(ax,ay,'#c45ad6',30);toast('Every candle burns. The altar answers…',true);sfx('altar');setTimeout(()=>{if(running&&!B)startBoss(!!ACT.b1)},1200)}else drawAltar()});
  $('altReset').onclick=()=>{PZ=pzNew();drawAltar()}}
-function hurtPlayer(n,fx,fy){if(CREAT()||P.inv>0||P.dash>0)return false;if(sealBlock())return false;if(shieldBlock(fx,fy,n))return false;n=Math.max(1,n-(S.f6?1:0));{const red=armorDef()*.04;if(red>0){const a=n*(1-red);n=Math.floor(a)+(Math.random()<a%1?1:0);if(n<=0){P.inv=.5;pop(P.x,P.y,'blocked','#c9ced6');sfx('clink',P.x,P.y);return false}}}P.hp-=n;sfx('hurt');hurtFlash=.35;pop(P.x,P.y,'-'+n,'#ff6a5a');P.inv=1;P.lastHit=0;
+function hurtPlayer(n,fx,fy){if(CREAT()||P.inv>0||P.dash>0)return false;if(sealBlock())return false;if(shieldBlock(fx,fy,n))return false;n=Math.max(1,n-(S.f6?1:0));{const red=armorDef()*.04;if(red>0){const a=n*(1-red);n=Math.floor(a)+(Math.random()<a%1?1:0);if(n<=0){P.inv=.5;pop(P.x,P.y,'blocked','#c9ced6');sfx('clink',P.x,P.y);return false}}}P.hp-=n;if(P.recall>0){P.recall=0;toast('The recall broke when you were hit')}sfx('hurt');hurtFlash=.35;pop(P.x,P.y,'-'+n,'#ff6a5a');P.inv=1;P.lastHit=0;
  if(fx!==undefined){const l=Math.hypot(P.x-fx,P.y-fy)||1;move(P,(P.x-fx)/l*.7,(P.y-fy)/l*.7,.3)}burst(P.x,P.y,'#e0503a',6);shake=Math.max(shake,.12);if(P.hp<=0)P.dying=1;return true}
 function broodN(n,lvl){for(let k=0;k<n;k++){const a=k/n*6.28+Math.random()*.4,x=B.x+Math.cos(a)*1.7,y=B.y+Math.sin(a)*1.7;if(!hit(x,y,.3)){const hp=4+lvl*3;EN.push(mkSlime(x,y,Math.min(3,lvl+1),'basic',{hp,max:hp,dmg:1+lvl,kx:Math.cos(a)*5,ky:Math.sin(a)*5,boss:1}))}}burst(B.x,B.y,'#3fc4b0',16)}
 function hitBoss(a){const x=B.exposed?2:1;sfx('hit',B.x,B.y);pop(B.x,B.y-.6,Math.round(a*x*(S.f8?1.25:1)),x>1?'#ffd27a':'#e8b8ff');B.hp-=a*x*(S.f8?1.25:1);B.hurt=.15;burst(B.x,B.y-.3,x>1?'#ffd27a':'#c45ad6',x>1?8:5);
@@ -3485,7 +3485,7 @@ let TH=[],DYNL=[],FSH=null,SPG=null,ITM={prev:false,useCd:0,ck:0,fire:0,sealT:0,
 function useItem(k){if(!CREAT()&&(INV[k]||0)<1){toast('You have no '+lbl(k).toLowerCase()+' left');return}
  if(FOODS[k]){const f=FOODS[k],old=P.food&&P.food.t>0&&P.food.k!==k?FOODS[P.food.k]:null;{const ft=f.t*(1+.5*(S.v1||0));P.food={k,t:ft,max:ft}};if(f.heal)healP(f.heal);sfx('pick');toast((old?old.n+' wears off. ':'')+'Ate '+f.n+': '+f.d+(ACT.mealTip?'':'. Meals pause while a guardian is awake'));ACT.mealTip=1;}
  else if(POTS[k]){const p=POTS[k];if(p.heal)healP(p.heal);if(p.fx)PB()[p.fx]=p.t;sfx('gel');burst(P.x,P.y-.3,p.heal?'#ff7a8a':'#b8a0ff',10);toast('Drank a '+p.n.toLowerCase())}
- else if(k==='recall'){if(BOSSON()){toast('The recall stone is silent while a guardian is awake');return}if(DESC)return;P.recall=S.v8?.8:1.6;P.recallMax=P.recall;sfx('altar');toast('The recall stone glows... hold still')}
+ else if(k==='recall'){if(BOSSON()){toast('The recall stone is silent while a guardian is awake');return}if(DESC)return;P.recall=S.v8?1.5:3;P.recallMax=P.recall;P.recallXY=[P.x,P.y];sfx('altar');toast('The recall stone glows... hold still')}
  else if(THROWN[k]){throwIt(k)}
  if(!CREAT()&&!(k==='recall'&&S.v8&&Math.random()<.5))INV[k]--;drawHotbar()}
 function healP(n){const b=P.hp;P.hp=Math.min(maxHP(),P.hp+n);if(P.hp>b)pop(P.x,P.y-.7,'+'+(P.hp-b),'#7fe08a');hpShown='';drawHP()}
@@ -3533,13 +3533,14 @@ function fishPress(){const wx=(mouse.x+camX)/T,wy=(mouse.y+camY)/T;
 function itemTick(dt){hsTick(dt,performance.now()/1000);skTick(dt);sorterTick(dt);oldTrackTick(dt);cityFixTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
  if(P.food&&P.food.t>0&&!BOSSON()){P.food.t-=dt;if(P.food.t<=0){toast(FOODS[P.food.k].n+' wore off');P.food=null}}
  const pb=PB();for(const k in pb){if(pb[k]>0){pb[k]-=dt;if(pb[k]<=0){delete pb[k];toast((POTS['p_'+k]||{n:'Potion'}).n+' wore off')}}}
- const h=held(),pressed=act==='mine'&&mouse.on&&running&&!paused&&!DESC,edge=pressed&&!ITM.prev;ITM.prev=pressed;
+ const h=held(),pressed=act==='mine'&&mouse.on&&running&&!paused&&!DESC,edge=(pressed&&!ITM.prev)||(ITM.tap&&running&&!paused&&!DESC);ITM.prev=pressed;ITM.tap=false;
  if(edge&&isUse(h)&&ITM.useCd<=0){ITM.useCd=.45;useItem(h)}
  if(h==='rod'&&edge)fishPress();
  if(h==='spear'&&P.spear){if(SPG){if(edge&&ITM.spTip<=0){ITM.spTip=2;toast('Your spear is out there. Walk over it to pick it up')}P.spch=0}
   else if(pressed){P.spch=(P.spch||0)+dt;if(edge&&atkCd<=0){atkCd=.45;spearThrust()}}else P.spch=0}
  if(P.spT>0)P.spT-=dt;
  // recall
+ if(P.recall>0&&P.recall<(P.recallMax||3)-.25&&((P.wmv||0)>=.1||P.dash>0)){P.recall=0;toast('You moved: the recall faded')}
  if(P.recall>0){P.recall-=dt;if(Math.random()<dt*20)PT.push({x:P.x+(Math.random()-.5),y:P.y+.3,vx:0,vy:-1.5,life:.6,col:'#b8a0ff'});if(P.recall<=0){P.recall=0;startDesc('home',homeDest());toast('Home again')}}
  // thrown things
  for(let k=TH.length-1;k>=0;k--){const t=TH[k];if(t.fuse!==undefined){t.fuse-=dt;if(t.fuse<=0){TH.splice(k,1);explode(t.x,t.y)}continue}
@@ -3638,7 +3639,7 @@ RECIPES.push(
  {g:'Potions',st:66,n:'Breathing potion',d:POTS.p_breath.d,cost:{glowfin:1,gel:2},show:()=>!!ACT.b2&&!P.gills,run:()=>{INV.p_breath++;autoSlot('p_breath')}},
  {g:'Potions',st:66,n:'Featherfall potion',d:POTS.p_feather.d,cost:{cloudsilk:1,gel:2},show:()=>!!ACT.mended,run:()=>{INV.p_feather++;autoSlot('p_feather')}},
  {g:'Potions',st:66,n:'Ironskin potion',d:POTS.p_iron.d,cost:{ironbar:1,glowcap:1,gel:1},run:()=>{INV.p_iron++;autoSlot('p_iron')}},
- {g:'Potions',st:66,n:'Recall stones ×2',d:'Use one to return to your bed (or camp) from anywhere. Not during guardian fights',cost:{crystal:1,stone:4},run:()=>{INV.recall+=2;autoSlot('recall')}});
+ {g:'Potions',st:66,n:'Recall stone',d:'Hold still for 3 seconds to return to your bed (or camp) from anywhere. Taking a hit breaks it, and it does nothing during guardian fights. Plan your escape',cost:{crystal:3,ironplate:1,glowcap:2},run:()=>{INV.recall+=1;autoSlot('recall')}});
 function giveTool(k){INV[k]=1;toolCache={};if(HOT.includes(k))return;const j=HOT.findIndex(x=>!x);if(j>=0)HOT[j]=k;else toast('Open Items (I) to put it on your hotbar');drawHotbar()}
 // ---- names and icons ----
 const ICN={pot:'Cooking pot',alch:'Alchemy table',sorter:'Sorter',stand:'Display stand',flowerpot:'Flower pot',corallamp:'Coral lamp',citylamp:'City lamp post',bonelamp:'Bone lantern',banner:'Cloud banner',rug:'Woven rug',
@@ -4134,7 +4135,7 @@ function heartMigrate(){if(ACT.mended&&!ACT.hsGift){ACT.hsGift=1;if(ACT.sprite==
   {id:'v5',n:'Brewer',d:'Every potion you brew gives one extra',req:['v3'],c:'r'},
   {id:'v6',n:'Well fed',d:'While a meal is active you heal 1 health every 5 seconds',req:['v4'],gate:'z2',c:'l'},
   {id:'v7',n:'Pack rat',d:'Crates, vaults, depots and cart stations hold 50% more',req:['v5'],gate:'z2',c:'r'},
-  {id:'v8',n:'Homeward',d:'Recall stones work twice as fast and are only used up half the time',req:['v6','v7'],gate:'b1',c:'c',cost:2},
+  {id:'v8',n:'Homeward',d:'Recall stones work twice as fast (1.5 seconds) and are only used up half the time',req:['v6','v7'],gate:'b1',c:'c',cost:2},
   {id:'v9',n:'Featherfall',d:'Falling off a sky island never hurts you',req:['v8'],gate:'b3',c:'l',cost:2},
   {id:'v10',n:'Wanderer',d:'Move 10% faster anywhere under the open sky',req:['v8'],gate:'b3',c:'r',cost:2}]});
  // new milestones
