@@ -4576,9 +4576,9 @@ function drawRoofs(now){if(!ROOFS.length)return;const vx0=Math.floor(camX/T)-1,v
 
 // ---- Mending projects: big builds that restore a broken place, fed mostly by quarry output ----
 const MEND1={name:'The Old Waystation',sub:'A rest stop on the old road out of the meadow, fallen to rubble.',stages:[
- {n:'Foundations',d:'Rebuild the waystation\'s walls and roof, with a bed inside. A trader sets up shop outside, selling new looks and crystal.',c:{stone:1500,wood:200,coal:300,gel:20}},
+ {n:'Foundations',d:'Rebuild the waystation\'s walls and roof, with a bed inside. A trader sets up shop outside, selling new looks.',c:{stone:1500,wood:200,coal:300,gel:20}},
  {n:'Lamp road',d:'Lamp posts light the road from the meadow to the waystation. Night creatures will not spawn near them.',c:{coal:1200,copper:800,stone:600,glowcap:15}},
- {n:'Waystation beacon',d:'A beacon fire beside the waystation. Finishing it gives you +1 heart for good and the Mender look.',c:{iron:1000,copper:1000,coal:800,crystal:30}}]};
+ {n:'Waystation beacon',d:'A beacon fire beside the waystation. Finishing it gives you +1 heart for good, the Mender look, and the trader starts selling crystal.',c:{iron:1000,copper:1000,coal:800,crystal:30}}]};
 OSOL[79]=1;OSOL[80]=1;OSOL[81]=1;NEWL[81]=6;OBJC[81]=[200,80,60];NEWL[80]=14;NEWL[79]=3;OBJC[79]=[200,160,90];OBJC[80]=[255,170,60];
 let MENDF='',MENDT=0;
 function mendSiteOK(cx,cy){if(cx<10||cy<10||cx>W-10||cy>H-10)return -1;let sc=0;
@@ -4629,7 +4629,7 @@ function mendBuild(){const m=ACT.mw;if(!mendDone())return;const st=m.st;
  m.st++;m.got={};MENDF='';mendFloor();LR=null;if(m.st>=1)placeTrader();if(m.st>=3){(ACT.skins||(ACT.skins={})).mender=1}
  for(let k=0;k<30;k++)burst(m.x+.5+(Math.random()-.5)*8,m.y+.5+(Math.random()-.5)*6,['#ffd27a','#fff','#b49cff'][k%3],3);
  shake=Math.max(shake,.25);sfx('craft');sfx('altar');
- toast(st===2?'The waystation is mended: +1 heart, and the Mender look in your wardrobe.':st===0?'Foundations built. A trader has set up shop outside.':'Stage complete: '+MEND1.stages[st].n);
+ toast(st===2?'The waystation is mended: +1 heart, the Mender look, and the trader now sells crystal.':st===0?'Foundations built. A trader has set up shop outside.':'Stage complete: '+MEND1.stages[st].n);
  if(st===2){P.hp=Math.min(maxHP(),P.hp+3)}
  openMend()}
 function openMend(){closePanels();paused=true;act=null;const m=ACT.mw;if(!m)return;$('mendp').classList.remove('hidden');renderMend()}
@@ -4706,7 +4706,8 @@ function skinPreview(cv,k){const g=cv.getContext('2d'),p=SKINS[k].p,S=cv.width,u
 function tHave(k){return (INV[k]||0)+(ACT.mw?mendStores().reduce((a,s)=>a+(s.store[k]||0),0):0)}
 function tAfford(c){for(const k in c)if(tHave(k)<c[k])return false;return true}
 function tTake(c){for(const k in c){let n=c[k];const t=Math.min(INV[k]||0,n);INV[k]=(INV[k]||0)-t;n-=t;if(n>0)for(const s of mendStores()){const h=s.store[k]||0;if(!h)continue;const q=Math.min(h,n);s.store[k]-=q;if(!s.store[k])delete s.store[k];s.n-=q;n-=q;if(n<=0)break}}}
-function crysCost(){const n=ACT.crysB||0,f=Math.min(3,1+.2*n);return {iron:Math.round(400*f),copper:Math.round(400*f),coal:Math.round(600*f)}}
+function crysCost(){const n=ACT.crysB||0,f=Math.min(3,1+.2*n);return {iron:Math.round(600*f),copper:Math.round(600*f),coal:Math.round(1000*f),stone:Math.round(400*f)}}
+const crysOpen=()=>!!(ACT.mw&&ACT.mw.st>=3);
 let TRDTAB='shop';
 function openTrader(tab){closePanels();paused=true;act=null;TRDTAB=tab||'shop';$('trdp').classList.remove('hidden');renderTrader()}
 function openWard(){openTrader('ward')}
@@ -4715,10 +4716,10 @@ const tCostTxt=c=>Object.entries(c).map(([k,v])=>`<span class="${tHave(k)>=v?'to
 function renderTrader(){const atShop=TRDTAB==='shop',canShop=ACT.mw&&ACT.mw.st>=1;
  $('tdT').textContent=atShop?'Waystation trader':'Wardrobe';
  let h=`<div class="tdtabs">${canShop?`<button class="${atShop?'on':''}" data-tt="shop">Trader</button>`:''}<button class="${!atShop?'on':''}" data-tt="ward">Wardrobe</button></div>`;
- if(atShop&&canShop){h+='<p class="mdsub">"Ore for looks, ore for crystal. Nothing else is worth hauling out here."</p><div class="tdlist">';
+ if(atShop&&canShop){h+='<p class="mdsub">'+(crysOpen()?'"Ore for looks, ore for crystal. Nothing else is worth hauling out here."':'"Ore for looks. Light that beacon and I\'ll start bringing crystal too."')+'</p><div class="tdlist">';
   for(const k of SKO){const s=SKINS[k];if(!s.c)continue;const own=skinOwned(k);
    h+=`<div class="tdrow"><canvas class="tdpv" width="44" height="44" data-sk="${k}"></canvas><div class="tdinfo"><b>${s.n}</b><span>${s.d}</span>${own?'<span class="tok">Owned</span>':`<span class="tdc">${tCostTxt(s.c)}</span>`}</div>${own?`<button class="big alt" data-wear="${k}">${ACT.skin===k?'Wearing':'Wear'}</button>`:`<button class="big" data-buy="${k}" ${tAfford(s.c)?'':'disabled'}>Buy</button>`}</div>`}
-  const cc=crysCost();h+=`<div class="tdrow"><canvas class="tdpv" width="44" height="44" data-ic="crystal"></canvas><div class="tdinfo"><b>5 Crystal</b><span>Pricier each time you buy.</span><span class="tdc">${tCostTxt(cc)}</span></div><button class="big" data-crys="1" ${tAfford(cc)?'':'disabled'}>Buy</button></div></div>`;
+  const cc=crysCost(),co=crysOpen();h+=`<div class="tdrow"><canvas class="tdpv" width="44" height="44" data-ic="crystal"></canvas><div class="tdinfo"><b>5 Crystal</b>${co?`<span>Pricier each time you buy.</span><span class="tdc">${tCostTxt(cc)}</span>`:'<span class="tno">Unlocks when the waystation beacon is lit.</span>'}</div><button class="big" data-crys="1" ${co&&tAfford(cc)?'':'disabled'}>${co?'Buy':'Locked'}</button></div></div>`;
   h+='<p class="mdtip">Pays from your bag first, then storage within 12 tiles of the waystation.</p>'}
  else{h+='<div class="tdlist">';for(const k of SKO){if(!skinOwned(k))continue;const s=SKINS[k],on=(ACT.skin||'wander')===k;
    h+=`<div class="tdrow"><canvas class="tdpv" width="44" height="44" data-sk="${k}"></canvas><div class="tdinfo"><b>${s.n}</b><span>${s.d}</span></div><button class="big ${on?'alt':''}" data-wear="${k}">${on?'Wearing':'Wear'}</button></div>`}
@@ -4730,7 +4731,7 @@ function renderTrader(){const atShop=TRDTAB==='shop',canShop=ACT.mw&&ACT.mw.st>=
   if(b.dataset.tt){TRDTAB=b.dataset.tt;renderTrader();return}
   if(b.dataset.wear){ACT.skin=b.dataset.wear;sfx('click');toast('Wearing: '+SKINS[b.dataset.wear].n);renderTrader();return}
   if(b.dataset.buy){const s=SKINS[b.dataset.buy];if(!tAfford(s.c))return;tTake(s.c);(ACT.skins||(ACT.skins={}))[b.dataset.buy]=1;ACT.skin=b.dataset.buy;sfx('craft');toast('New look: '+s.n);renderTrader();return}
-  if(b.dataset.crys){const c=crysCost();if(!tAfford(c))return;tTake(c);give('crystal',5);ACT.crysB=(ACT.crysB||0)+1;sfx('clink');toast('+5 Crystal');renderTrader();return}};
+  if(b.dataset.crys){const c=crysCost();if(!crysOpen()||!tAfford(c))return;tTake(c);give('crystal',5);ACT.crysB=(ACT.crysB||0)+1;sfx('clink');toast('+5 Crystal');renderTrader();return}};
  $('tdB').innerHTML='<button class="big alt" id="tdClose">Close</button>';$('tdClose').onclick=closeTrader}
 function drawTraderObj(i,sx,sy,now){const u=T,cx=sx+u/2,bob=Math.sin(now*2)*u*.015;
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*.9,u*.48,u*.12,0,0,7);ctx.fill();
