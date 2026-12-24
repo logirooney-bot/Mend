@@ -335,7 +335,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
 <div class="ov hidden" id="mapov"><div class="panel" style="width:auto">
  <div class="row"><h2 style="margin:0">Map</h2><button class="big alt cls" style="margin-left:auto">Close</button></div>
  <canvas id="bigmap" width="512" height="512" style="margin-top:10px"></canvas>
- <div id="mapleg"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb547"></i>Camp</span><span><i style="background:#ff3b5c"></i>Queen's lair</span><span><i style="background:#e6c050"></i>Depot</span><span><i style="background:#7ff0ff"></i>Beacon</span><span><i style="background:#b49cff"></i>Ruin</span><span><i style="background:#d65ac8"></i>Nest</span><span><i style="background:#7ff0ff"></i>Crystal chamber</span><span><i style="background:#4a2263"></i>Gloam veil</span></div>
+ <div id="mapleg"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb547"></i>Camp</span><span><i style="background:#ff3b5c"></i>Queen's lair</span><span><i style="background:#e6c050"></i>Depot</span><span><i style="background:#7ff0ff"></i>Beacon</span><span><i style="background:#b49cff"></i>Ruin</span><span><i style="background:#d65ac8"></i>Nest</span><span><i style="background:#7ff0ff"></i>Crystal chamber</span><span><i style="background:#4a2263"></i>Gloam veil</span><span><i style="background:#ffd66e"></i>Last city lamps</span><span><i style="background:#6ee6ff"></i>Last city repairs</span></div>
 </div></div>
 <style>
 #altGrid{display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center;margin:14px 0;padding:16px;background:#2a1c30;border:2px solid #4b2a6b}
@@ -3295,6 +3295,7 @@ function slimeTarget(e,dt){e.st=(e.st||0)-dt;if(e.tg&&(!M.has(e.tg.i)||M.get(e.t
 function updHome(){}
 // big map
 function drawBigMap(){const c=$('bigmap').getContext('2d'),img=c.createImageData(W,H),d=img.data;let x0=W,y0=H,x1=0,y1=0;for(let i=0;i<W*H;i++)if(seen[i]){const x=i%W,y=i/W|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(!LAYM||LAYER===0)for(const [k] of cityLeft()){const x=k%W,y=k/W|0;x0=Math.min(x0,x-4);x1=Math.max(x1,x+4);y0=Math.min(y0,y-4);y1=Math.max(y1,y+4)}
  const sz=Math.max(120,x1-x0+24,y1-y0+24),bx=Math.max(0,Math.min(W-sz,Math.round((x0+x1)/2-sz/2))),by=Math.max(0,Math.min(H-sz,Math.round((y0+y1)/2-sz/2))),sc=512/sz;
  for(let i=0;i<W*H;i++){let col=[8,6,10];if(seen[i]){col=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])col=OBJC[obj[i]]}d[i*4]=col[0];d[i*4+1]=col[1];d[i*4+2]=col[2];d[i*4+3]=255}
  const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;tmp.getContext('2d').putImageData(img,0,0);
@@ -3304,7 +3305,7 @@ function drawBigMap(){const c=$('bigmap').getContext('2d'),img=c.createImageData
  for(let i=0;i<W*H;i++)if(obj[i]===2)mk(i%W+.5,(i/W|0)+.5,'#7ff0ff',3);
  const L0=!LAYM||LAYER===0;for(const n of ACT.nests||[])if(L0&&(seen[n.i]||hasCharm('queen')))mk(n.i%W+.5,(n.i/W|0)+.5,'#d65ac8',3);
  if(L0){if(ACT.b1)for(const r of RUINS)mk(r.x+.5,r.y+.5,ACT['u_'+r.bp]?'#5b5470':'#b49cff',5);
- mk(CX+.5,CY+.5,'#ffb547',5);if(ms.z1&&!ACT.b1)mk(LAIR.x+.5,LAIR.y+.5,'#ff3b5c',6);if(ACT.b1)mk(CHAM.x+.5,CHAM.y+.5,'#7ff0ff',6);if(ACT.reg&&ACT.reg.lair)mk(ACT.reg.lair.x+.5,ACT.reg.lair.y+.5,ACT.b3?'#5b5470':'#3fb4c8',6)}BMT={bx,by,sc};for(const p of ACT.pins||[])if((p.l||0)===(LAYM?LAYER:0)){const X=(p.x-bx)*sc,Y=(p.y-by)*sc;c.fillStyle='#14101a';c.fillRect(X-2,Y-14,4,15);c.beginPath();c.moveTo(X+2,Y-15);c.lineTo(X+12,Y-10);c.lineTo(X+2,Y-5);c.fill();c.fillStyle='#ff5a5a';c.beginPath();c.moveTo(X+2,Y-13);c.lineTo(X+9,Y-10);c.lineTo(X+2,Y-7);c.fill()}mk(P.x,P.y,'#fff',4)}
+ for(const [k,col] of cityLeft())mk(k%W+.5,(k/W|0)+.5,'rgb('+col.join(',')+')',5);mk(CX+.5,CY+.5,'#ffb547',5);if(ms.z1&&!ACT.b1)mk(LAIR.x+.5,LAIR.y+.5,'#ff3b5c',6);if(ACT.b1)mk(CHAM.x+.5,CHAM.y+.5,'#7ff0ff',6);if(ACT.reg&&ACT.reg.lair)mk(ACT.reg.lair.x+.5,ACT.reg.lair.y+.5,ACT.b3?'#5b5470':'#3fb4c8',6)}BMT={bx,by,sc};for(const p of ACT.pins||[])if((p.l||0)===(LAYM?LAYER:0)){const X=(p.x-bx)*sc,Y=(p.y-by)*sc;c.fillStyle='#14101a';c.fillRect(X-2,Y-14,4,15);c.beginPath();c.moveTo(X+2,Y-15);c.lineTo(X+12,Y-10);c.lineTo(X+2,Y-5);c.fill();c.fillStyle='#ff5a5a';c.beginPath();c.moveTo(X+2,Y-13);c.lineTo(X+9,Y-10);c.lineTo(X+2,Y-7);c.fill()}mk(P.x,P.y,'#fff',4)}
 
 // ---------- render ----------
 let camX=0,camY=0;
@@ -3529,7 +3530,7 @@ function fishPress(){const wx=(mouse.x+camX)/T,wy=(mouse.y+camY)/T;
  if(!fishSpot(wx,wy)){toast(regMap[Math.floor(P.y)*W+Math.floor(P.x)]===6?'Cast into water, or down into the clouds off an island edge':'Cast your line into water');return}
  FSH={x:wx,y:wy,st:'wait',t:((P.rod>=2?1.5:2.2)+Math.random()*(P.rod>=2?2.5:3.5))*(S.v2?.5:1)};sfx('swing');burst(wx,wy,'#bfe8ff',5);if(!ACT.fishTip){ACT.fishTip=1;toast('Wait for the bobber to dip, then tap fast to hook the fish')}else if(floor[Math.floor(wy)*W+Math.floor(wx)]===F.SKYV&&!ACT.koiTip){ACT.koiTip=1;toast('Sky koi swim in the clouds below the islands. Cast down and wait')}}
 // ---- the main tick ----
-function itemTick(dt){hsTick(dt,performance.now()/1000);skTick(dt);sorterTick(dt);oldTrackTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
+function itemTick(dt){hsTick(dt,performance.now()/1000);skTick(dt);sorterTick(dt);oldTrackTick(dt);cityFixTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
  if(P.food&&P.food.t>0&&!BOSSON()){P.food.t-=dt;if(P.food.t<=0){toast(FOODS[P.food.k].n+' wore off');P.food=null}}
  const pb=PB();for(const k in pb){if(pb[k]>0){pb[k]-=dt;if(pb[k]<=0){delete pb[k];toast((POTS['p_'+k]||{n:'Potion'}).n+' wore off')}}}
  const h=held(),pressed=act==='mine'&&mouse.on&&running&&!paused&&!DESC,edge=pressed&&!ITM.prev;ITM.prev=pressed;
@@ -4410,13 +4411,27 @@ function idxOf(m){if(m._i!==undefined&&M.get(m._i)===m)return m._i;for(const [i,
 function spillCluster(i0){const seen=new Set([i0]),q=[i0],out=[];for(let h=0;h<q.length&&out.length<64;h++){const c=q[h],x=c%W,y=c/W|0;for(let d=0;d<4;d++){const n=(y+DIRS[d][1])*W+x+DIRS[d][0];if(seen.has(n))continue;seen.add(n);const nm=M.get(n);if(!nm||!SPILLT(nm.t)||nm.share===false||nm.br)continue;out.push(n);q.push(n)}}return out}
 function spillOver(m,item){if(m.share===false)return false;const i=idxOf(m);if(i<0)return false;for(const n of spillCluster(i)){const nm=M.get(n);if(nm.n<ST[nm.t]){nm.store[item]=(nm.store[item]||0)+1;nm.n++;return true}}return false}
 function shareRow(i,m){if(m.share===false)return row('Overflow','<span style="color:var(--dim)">Off: keeps to itself when full</span>');const cl=spillCluster(i);if(!cl.length)return row('Overflow','On: place a crate, depot or vault touching this one and extra items spill into it');let tot=0,cap=0;for(const n of cl){const nm=M.get(n);tot+=nm.n;cap+=ST[nm.t]}return row('Overflow',`On: linked to ${cl.length} more storage (${tot} / ${cap})`)}
+
+// ---- Buried City: show the last few lamps and repairs on the map; restore a repair spot that city building wiped ----
+function cityLeft(){const C=ACT.city;if(!C||!C.lamps||!C.reps)return [];const out=[];
+ const ul=C.lamps.filter(k=>obj[k]!==21);if(ul.length&&ul.length<=3)for(const k of ul)out.push([k,[255,214,110]]);
+ const ur=C.reps.filter(r=>!r.done);if(ur.length&&ur.length<=3)for(const r of ur)out.push([r.i,[110,230,255]]);return out}
+function cityFix(){const C=ACT.city;if(!C||!C.reps)return;const lampSet=new Set(C.lamps||[]);const used=new Set(C.reps.map(r=>r.i));
+ // a lamp that a repair spot was placed on top of gets its lamp back
+ for(const k of lampSet)if(obj[k]!==20&&obj[k]!==21&&!C.reps.some(r=>!r.done&&r.i===k&&obj[k]===(r.k==='lift'?24:22)))obj[k]=20;
+ for(const r of C.reps){if(r.done)continue;const want=r.k==='lift'?24:22;if(obj[r.i]===want&&!lampSet.has(r.i))continue;
+  let spot=lampSet.has(r.i)||obj[r.i]?-1:r.i;const x0=r.i%W,y0=r.i/W|0;
+  for(let rad=1;rad<=4&&spot<0;rad++)for(let yy=y0-rad;yy<=y0+rad&&spot<0;yy++)for(let xx=x0-rad;xx<=x0+rad;xx++){const j=yy*W+xx;if(lampSet.has(j)||used.has(j)||obj[j]||machT[j]||isWater(floor[j]))continue;spot=j;break}
+  if(spot<0)continue;const x=spot%W,y=spot/W|0;for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){const j=yy*W+xx;if(!machT[j]&&wall[j]&&wall[j]!==22)wall[j]=0}
+  const old=r.i;used.delete(old);r.i=spot;used.add(spot);obj[spot]=want;if(lampSet.has(old))obj[old]=20;else if(obj[old]===want&&old!==spot)obj[old]=0}}
+let CFT=0;function cityFixTick(dt){CFT-=dt;if(CFT>0)return;CFT=3;if(ACT.city&&(!LAYM||LAYER===0))cityFix()}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
   d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}
  for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const k=((66+y)*132+66+x)*4;d[k]=255;d[k+1]=255;d[k+2]=255}
  const dot=(gx,gy,c,r)=>{for(let yy=-r;yy<=r;yy++)for(let xx=-r;xx<=r;xx++){const x=gx-px+xx,y=gy-py+yy;if(x<0||y<0||x>=132||y>=132)continue;const k=(y*132+x)*4;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2]}};
- if(!LAYM||LAYER===0){dot(CX,CY,[255,181,71],1);if(ms.z1&&!ACT.b1)dot(LAIR.x,LAIR.y,[255,59,92],1);if(ACT.b1&&!ACT.b2)dot(CHAM.x,CHAM.y,[127,240,255],1);if(ACT.b1)for(const r of RUINS)if(!ACT['u_'+r.bp])dot(r.x,r.y,[180,156,255],1)}
+ if(!LAYM||LAYER===0){dot(CX,CY,[255,181,71],1);for(const [k,col] of cityLeft())dot(k%W,k/W|0,col,1);if(ms.z1&&!ACT.b1)dot(LAIR.x,LAIR.y,[255,59,92],1);if(ACT.b1&&!ACT.b2)dot(CHAM.x,CHAM.y,[127,240,255],1);if(ACT.b1)for(const r of RUINS)if(!ACT['u_'+r.bp])dot(r.x,r.y,[180,156,255],1)}
  if(hasCharm('queen'))for(const e of EN)dot(Math.floor(e.x),Math.floor(e.y),[255,80,80],0);if(P.compass)for(const p of ACT.pins||[])if((p.l||0)===(LAYM?LAYER:0))dot(Math.floor(p.x),Math.floor(p.y),[255,90,90],1);
  mctx.putImageData(mimg,0,0)}
 
