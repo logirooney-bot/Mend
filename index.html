@@ -240,7 +240,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
  <div class="row" style="margin-top:8px"><button class="big alt" id="bArt">World art: Enhanced</button><button class="big alt" id="bWea">Weather: On</button><button class="big alt" id="bFps">FPS counter: Off</button><button class="big alt" id="bAuto">Auto tool: On</button></div>
  <div class="row hidden" id="csRow" style="margin-top:8px"></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bBak">Back up saves</button><button class="big alt" id="bRes">Restore saves</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
- <div class="appv"><span id="appvT">Mend v22</span><button class="big alt" id="bUpd">Check for update</button></div>
+ <div class="appv"><span id="appvT">Mend v23</span><button class="big alt" id="bUpd">Check for update</button></div>
  <details class="how"><summary>How to play</summary>
  <dl class="ctl">
   <dt>Move</dt><dd>WASD or arrows · on touch, the stick at bottom left</dd>
@@ -4620,7 +4620,7 @@ function mendStage2(){const {x:cx,y:cy}=ACT.mw,MR0=26+MMW(),a=Math.atan2(cy-CY,c
 function mendStage3(){const {x:cx,y:cy}=ACT.mw;for(const [dx,dy] of [[6,-2],[6,-1],[-6,-2],[6,1],[-6,1]]){const i=(cy+dy)*W+cx+dx;if(!wall[i]&&!obj[i]&&!machT[i]){obj[i]=80;break}}}
 function mendNeed(){const m=ACT.mw;if(!m||m.st>=3)return null;const c=MEND1.stages[m.st].c,o={};for(const k in c)o[k]=Math.max(0,c[k]-(m.got[k]||0));return o}
 function mendStores(){const m=ACT.mw,out=[];if(!m)return out;for(const [i,mm] of M){if(!isStore(mm.t)||!mm.store)continue;const x=i%W,y=i/W|0;if(Math.abs(x-m.x)<=12&&Math.abs(y-m.y)<=12)out.push(mm)}return out}
-function mendPull(fromInv){const need=mendNeed();if(!need)return 0;const m=ACT.mw;let moved=0;
+function mendPull(fromInv){const need=mendNeed();if(!need)return 0;const m=ACT.mw;let moved=0;if(CREAT()){if(!fromInv)return 0;for(const k in need){m.got[k]=(m.got[k]||0)+need[k];moved+=need[k]}return moved}
  for(const k in need){let n=need[k];if(n<=0)continue;
   for(const s of mendStores()){if(n<=0)break;const h=s.store[k]||0;if(!h)continue;const t=Math.min(h,n);s.store[k]-=t;if(!s.store[k])delete s.store[k];s.n-=t;n-=t;m.got[k]=(m.got[k]||0)+t;moved+=t}
   if(fromInv&&n>0&&(INV[k]||0)>0){const t=Math.min(INV[k],n);INV[k]-=t;n-=t;m.got[k]=(m.got[k]||0)+t;moved+=t}}
@@ -4649,7 +4649,7 @@ function renderMend(){const m=ACT.mw;$('mdT').textContent=MEND1.name;
  $('mdClose').onclick=closeMend;if(ready)$('mdBuild').onclick=mendBuild;else $('mdGive').onclick=()=>{const n=mendPull(true);toast(n?'Delivered '+n.toLocaleString()+' items':'Nothing it needs in your bag or nearby storage');renderMend();try{drawHotbar()}catch(e){}}}
 function mendTick(dt){if(!running)return;MENDT-=dt;if(MENDT>0)return;MENDT=2;
  {const e=$('lgMend');if(e)e.style.display=(ACT.mw&&ACT.mw.st<3)?'':'none'}
- if(LAYER!==0){if(ACT.b1&&!ACT.mw&&!ACT.mwtip){ACT.mwtip=1;toast('Something on the surface is waiting to be mended. Head up to find it.')}return}if(!ACT.mw){if(ACT.b1)mendPlace();return}mendFloor();placeTrader();
+ if(LAYER!==0){if((ACT.b1||CREAT())&&!ACT.mw&&!ACT.mwtip){ACT.mwtip=1;toast('Something on the surface is waiting to be mended. Head up to find it.')}return}if(!ACT.mw){if(ACT.b1||CREAT())mendPlace();return}mendFloor();placeTrader();
  if(mendStores().length&&mendPull(false)>0&&!$('mendp').classList.contains('hidden'))renderMend()}
 function mendMarks(){const m=ACT.mw;if(!m||m.st>=3||(LAYM&&LAYER!==0))return [];return [[(m.y+5)*W+m.x,[90,255,110]]]}
 
@@ -4708,15 +4708,15 @@ function skinPreview(cv,k){const g=cv.getContext('2d'),p=SKINS[k].p,S=cv.width,u
  drawHat(g,R,hy,p,false,u,sx,sy)}
 // trade costs can come from your bag and from storage near the waystation
 function tHave(k){return (INV[k]||0)+(ACT.mw?mendStores().reduce((a,s)=>a+(s.store[k]||0),0):0)}
-function tAfford(c){for(const k in c)if(tHave(k)<c[k])return false;return true}
-function tTake(c){for(const k in c){let n=c[k];const t=Math.min(INV[k]||0,n);INV[k]=(INV[k]||0)-t;n-=t;if(n>0)for(const s of mendStores()){const h=s.store[k]||0;if(!h)continue;const q=Math.min(h,n);s.store[k]-=q;if(!s.store[k])delete s.store[k];s.n-=q;n-=q;if(n<=0)break}}}
+function tAfford(c){if(CREAT())return true;for(const k in c)if(tHave(k)<c[k])return false;return true}
+function tTake(c){if(CREAT())return;for(const k in c){let n=c[k];const t=Math.min(INV[k]||0,n);INV[k]=(INV[k]||0)-t;n-=t;if(n>0)for(const s of mendStores()){const h=s.store[k]||0;if(!h)continue;const q=Math.min(h,n);s.store[k]-=q;if(!s.store[k])delete s.store[k];s.n-=q;n-=q;if(n<=0)break}}}
 function crysCost(){const n=ACT.crysB||0,f=Math.min(3,1+.2*n);return {iron:Math.round(600*f),copper:Math.round(600*f),coal:Math.round(1000*f),stone:Math.round(400*f)}}
 const crysOpen=()=>!!(ACT.mw&&ACT.mw.st>=3);
 let TRDTAB='shop';
 function openTrader(tab){closePanels();paused=true;act=null;TRDTAB=tab||'shop';$('trdp').classList.remove('hidden');renderTrader()}
 function openWard(){openTrader('ward')}
 function closeTrader(){$('trdp').classList.add('hidden');if(running&&$('title').classList.contains('hidden'))paused=false}
-const tCostTxt=c=>Object.entries(c).map(([k,v])=>`<span class="${tHave(k)>=v?'tok':'tno'}">${v.toLocaleString()} ${NAMES[k]||k}</span>`).join(' · ');
+const tCostTxt=c=>Object.entries(c).map(([k,v])=>`<span class="${CREAT()||tHave(k)>=v?'tok':'tno'}">${v.toLocaleString()} ${NAMES[k]||k}</span>`).join(' · ');
 function renderTrader(){const atShop=TRDTAB==='shop',canShop=ACT.mw&&ACT.mw.st>=1;
  $('tdT').textContent=atShop?'Waystation trader':'Wardrobe';
  let h=`<div class="tdtabs">${canShop?`<button class="${atShop?'on':''}" data-tt="shop">Trader</button>`:''}<button class="${!atShop?'on':''}" data-tt="ward">Wardrobe</button></div>`;
@@ -4757,7 +4757,7 @@ function placeTrader(){const m=ACT.mw;if(!m||m.st<1||m.tr)return;for(const [dx,d
 function lookSection(){const k=ACT.skin&&skinOwned(ACT.skin)?ACT.skin:'wander',n=SKO.filter(skinOwned).length;return `<div class="looksec"><span>Look: <b>${SKINS[k].n}</b> <i>(${n}/${SKO.length})</i></span><button class="big alt" onclick="openWard()">Wardrobe</button></div>`}
 
 // ---- app version + update check ----
-const APPV=22;var SWREG=null,UPDPEND=false;
+const APPV=23;var SWREG=null,UPDPEND=false;
 $('bUpd').onclick=async()=>{const t=$('appvT');if(!SWREG){t.textContent='Mend v'+APPV+' · updates only in the installed app';return}
  t.textContent='Mend v'+APPV+' · checking…';try{await SWREG.update();const r=await fetch('index.html',{cache:'no-store'});const tx=await r.text();const m=tx.match(/const APPV=(\d+)/);const v=m?+m[1]:APPV;
   if(v>APPV){t.textContent='Updating to v'+v+'…';try{await SWREG.update()}catch(e){}setTimeout(()=>location.reload(),600)}else t.textContent='Mend v'+APPV+' · up to date'}catch(e){t.textContent='Mend v'+APPV+' · offline, try again later'}};
