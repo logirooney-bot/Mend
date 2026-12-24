@@ -630,7 +630,7 @@ Object.assign(ITEM_TEX,{
  gear:icon(g=>{g.fillStyle='#14101a';g.beginPath();g.arc(8,8,7,0,7);g.fill();g.fillStyle='#b8bec8';for(let k=0;k<8;k++){const a=k/8*Math.PI*2;g.fillRect(8+Math.cos(a)*5.5-1.5,8+Math.sin(a)*5.5-1.5,3,3)}g.beginPath();g.arc(8,8,4.5,0,7);g.fill();g.fillStyle='#14101a';g.beginPath();g.arc(8,8,1.8,0,7);g.fill()}),
  rail:icon(g=>{g.fillStyle='#4a3424';for(let k=0;k<3;k++)g.fillRect(2+k*5,3,3,10);g.fillStyle='#8a8f96';g.fillRect(1,5,14,2);g.fillRect(1,10,14,2)}),
  bed:icon(g=>{g.fillStyle='#14101a';g.fillRect(1,3,14,11);g.fillStyle='#8a5c34';g.fillRect(2,4,12,9);g.fillStyle='#e8e2d6';g.fillRect(3,5,4,3);g.fillStyle='#b8323a';g.fillRect(3,8,10,4);g.fillStyle='#d9505a';g.fillRect(3,8,10,1)})});
-const SHOW_ORDER=[['Tools',['pick','axe','shovel','sword','bow','arrow','hook','homeroot','shield','twinblade','lantern']],['Resources',['wood','sapling','stone','dirt','coal','copper','iron','crystal','gel','jelly','lumite','tidestone','wyrmscale','glowcap','sprout']],['Bars and parts',['copperbar','ironbar','lumitebar','ironplate','gear']],['Building',['torch','bench','bed','garden','rail','station','conveyor','drill','smelter','crate','depot','vault','beacon','drill2','turret','pump']]];
+const SHOW_ORDER=[['Tools',['pick','axe','shovel','sword','bow','arrow','hook','homeroot','twinblade']],['Resources',['wood','sapling','stone','dirt','coal','copper','iron','crystal','gel','jelly','lumite','tidestone','wyrmscale','glowcap','sprout']],['Bars and parts',['copperbar','ironbar','lumitebar','ironplate','gear']],['Building',['torch','bench','bed','garden','rail','station','conveyor','drill','smelter','crate','depot','vault','beacon','drill2','turret','pump']]];
 
 // ---------- audio (all synthesized) ----------
 const AU={ctx:null,on:true,music:true,last:{},beat:0,mood:'',drone:null};
@@ -988,7 +988,7 @@ function skyInfo(){const ph=(time%DAY)/DAY;const dl=ph<.55?1:ph<.65?1-(ph-.55)/.
 
 // ---------- helpers ----------
 const OSOL=[0,0,1,1,1,1,1,1,0,1,0,1,0,1,1,0,1,1,0,1];
-const solidAt=(x,y,sw)=>{if(x<0||y<0||x>=W||y>=H)return true;const i=y*W+x;return wall[i]!==0||machT[i]>=3||!!OSOL[obj[i]]||(!sw&&floor[i]===F.DWATER)||floor[i]===14||(floor[i]===17&&!(sw&&regMap[i]===6))};
+const solidAt=(x,y,sw)=>{if(x<0||y<0||x>=W||y>=H)return true;const i=y*W+x;return wall[i]!==0||machT[i]>=3||!!OSOL[obj[i]]||(!sw&&(obj[i]===77||obj[i]===78))||(!sw&&floor[i]===F.DWATER)||floor[i]===14||(floor[i]===17&&!(sw&&regMap[i]===6))};
 function hit(x,y,r,sw){for(let ty=Math.floor(y-r);ty<=Math.floor(y+r);ty++)for(let tx=Math.floor(x-r);tx<=Math.floor(x+r);tx++)if(solidAt(tx,ty,sw))return true;return false}
 function move(o,dx,dy,r){const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.15));dx/=n;dy/=n;for(let k=0;k<n;k++){const sw=o===P;o.x+=dx;if(hit(o.x,o.y,r,sw))o.x-=dx;o.y+=dy;if(hit(o.x,o.y,r,sw))o.y-=dy}}
 function los(x0,y0,x1,y1,ign){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*5),si=Math.floor(y0)*W+Math.floor(x0);let pcx=Math.floor(x0),pcy=Math.floor(y0);for(let k=1;k<=n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n,cx=Math.floor(x),cy=Math.floor(y),i=cy*W+cx;if(cx!==pcx&&cy!==pcy){const a=pcy*W+cx,b=cy*W+pcx;if(wall[a]&&a!==ign&&wall[b]&&b!==ign)return false}pcx=cx;pcy=cy;if(k===n||i===si||i===ign)continue;if(wall[i])return false}return true}
@@ -1312,7 +1312,7 @@ function loadState(d){MODE=d.mode==='creative'?'creative':'survival';FLY=false;P
  {const ai=(LAIR.y-6)*W+LAIR.x;if(!machT[ai]){wall[ai]=0;obj[ai]=5}}
  for(let i=0;i<W*H;i++)if(obj[i]===6)obj[i]=0;(ACT.nests||[]).forEach(n=>obj[n.i]=3);
  if(!ACT.b2)carveChamber();else{const fi=(CHAM.y+5)*W+CHAM.x;if(!machT[fi]){wall[fi]=0;obj[fi]=7}}
- REGT=null;flowA.fill(0);ancientTrees();campConvert();for(const m of M.values())delete m.pw;if(ACT.reg){if((ACT.reg.v||1)<2)regionLayout();else{regionFloors();if(!ACT.reg.lw)carveWyrmLair()}}applyDrained();stairPad();CITY=null;LITS=[];hgMigrate();for(const k of ['heartsap','salve'])INV[k]=INV[k]||0;if(!LAYM&&ACT.hol&&ACT.hol.v){HOL=null;HGEN=null;if(!ACT.hol.v2)holLayout2();holMigrate3();holFloors();rebuildSalves()}FING=null;SKYG=null;HOL=null;HGEN=null;for(const k in NEWI)INV[k]=INV[k]||0;if(!LAYM)finFloors();skyFloors();SKYW=null;SILKBASE=null;for(const k in SKYI)INV[k]=INV[k]||0;if(ACT.silk)applySilk();if(!LAYM)skyFloors2();if(ACT.city&&ACT.city.v){ACT.city.lamps=ACT.city.lamps.filter(k=>obj[k]===20||obj[k]===21);cityFloors()}if(INV.sand===undefined)INV.sand=0;if(INV.relay===undefined)INV.relay=0;layerLoad(d);bowMigrate();itemMigrate();gotMigrate();heartMigrate();skMigrate()}
+ REGT=null;flowA.fill(0);ancientTrees();campConvert();for(const m of M.values())delete m.pw;if(ACT.reg){if((ACT.reg.v||1)<2)regionLayout();else{regionFloors();if(!ACT.reg.lw)carveWyrmLair()}}applyDrained();stairPad();CITY=null;LITS=[];hgMigrate();for(const k of ['heartsap','salve'])INV[k]=INV[k]||0;if(!LAYM&&ACT.hol&&ACT.hol.v){HOL=null;HGEN=null;if(!ACT.hol.v2)holLayout2();holMigrate3();holFloors();rebuildSalves()}FING=null;SKYG=null;HOL=null;HGEN=null;for(const k in NEWI)INV[k]=INV[k]||0;if(!LAYM)finFloors();skyFloors();SKYW=null;SILKBASE=null;for(const k in SKYI)INV[k]=INV[k]||0;if(ACT.silk)applySilk();if(!LAYM)skyFloors2();if(ACT.city&&ACT.city.v){ACT.city.lamps=ACT.city.lamps.filter(k=>obj[k]===20||obj[k]===21);cityFloors()}if(INV.sand===undefined)INV.sand=0;if(INV.relay===undefined)INV.relay=0;layerLoad(d);bowMigrate();itemMigrate();gotMigrate();heartMigrate();skMigrate();tidyMigrate()}
 function readSave(id){try{const s=localStorage.getItem(WPRE+(id||CUR));return s?JSON.parse(s):null}catch(e){return null}}
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
@@ -2271,7 +2271,7 @@ function updWarden(dt){if(!C4)return;const c=wdCenter(),ph=C4.ph,d=Math.hypot(P.
 function wdLeave(msg){C4=null;BPJ.length=0;$('bossbar').classList.add('hidden');for(const e of [...EN])if(e.kind==='sentinel')EN.splice(EN.indexOf(e),1);if(msg)toast(msg)}
 function wardenDefeated(){if(ACT.mended&&ACT.b4&&!ACT.ht_b4){ACT.ht_b4=1;ACT.hpt=(ACT.hpt||0)+1;setTimeout(()=>toast('Rematch won after the mending: +1 Heart point',true),900)}const bx=C4.x,by=C4.y,re=C4.re;C4=null;BPJ.length=0;$('bossbar').classList.add('hidden');sfx('bossdie');hitStop=.15;shake=.7;burst(bx,by,'#ffd27a',50);burst(bx,by,'#c9a24a',30);EN.length=0;
  if(re){giveMany({wardenplate:4,gear:4,lumitebar:2});toast('The Warden kneels again',true);save();return}
- ACT.b4=1;ACT.bp=(ACT.bp||0)+2;milestone('b4');INV.shield=1;P.shield=Math.max(P.shield||0,3);toolCache={};if(!HOT.includes('shield')){const j=HOT.findIndex(x=>!x||x==='dirt');if(j>=0)HOT[j]='shield'}P.light=Math.max(P.light||0,18);INV.wardenplate=(INV.wardenplate||0)+10;
+ ACT.b4=1;ACT.bp=(ACT.bp||0)+2;milestone('b4');INV.shield=1;P.shield=Math.max(P.shield||0,3);toolCache={};if(typeof offAutoEquip==='function')offAutoEquip('shield');P.light=Math.max(P.light||0,18);INV.wardenplate=(INV.wardenplate||0)+10;
  // the city wakes
  const C=ACT.city;C.awake=1;for(const k of C.lamps)if(obj[k]===20)obj[k]=21;for(const r of C.reps){if(r.done)continue;r.done=1;if(r.k==='gate')r.tiles.forEach(k=>{if(wall[k]===22)wall[k]=0})}
  for(const k of relays())obj[k]=29;placeHeartGate(31);
@@ -3521,7 +3521,7 @@ function fishPress(){const wx=(mouse.x+camX)/T,wy=(mouse.y+camY)/T;
  if(!fishSpot(wx,wy)){toast(regMap[Math.floor(P.y)*W+Math.floor(P.x)]===6?'Cast into water, or down into the clouds off an island edge':'Cast your line into water');return}
  FSH={x:wx,y:wy,st:'wait',t:((P.rod>=2?1.5:2.2)+Math.random()*(P.rod>=2?2.5:3.5))*(S.v2?.5:1)};sfx('swing');burst(wx,wy,'#bfe8ff',5);if(!ACT.fishTip){ACT.fishTip=1;toast('Wait for the bobber to dip, then tap fast to hook the fish')}else if(floor[Math.floor(wy)*W+Math.floor(wx)]===F.SKYV&&!ACT.koiTip){ACT.koiTip=1;toast('Sky koi swim in the clouds below the islands. Cast down and wait')}}
 // ---- the main tick ----
-function itemTick(dt){hsTick(dt,performance.now()/1000);skTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
+function itemTick(dt){hsTick(dt,performance.now()/1000);skTick(dt);sorterTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
  if(P.food&&P.food.t>0&&!BOSSON()){P.food.t-=dt;if(P.food.t<=0){toast(FOODS[P.food.k].n+' wore off');P.food=null}}
  const pb=PB();for(const k in pb){if(pb[k]>0){pb[k]-=dt;if(pb[k]<=0){delete pb[k];toast((POTS['p_'+k]||{n:'Potion'}).n+' wore off')}}}
  const h=held(),pressed=act==='mine'&&mouse.on&&running&&!paused&&!DESC,edge=pressed&&!ITM.prev;ITM.prev=pressed;
@@ -3589,7 +3589,8 @@ const parryW=()=>[0,.18,.25,.32,.4][P.shield||3]*(S.f12?2:1);
 RECIPES.push(
  {g:'Building',n:'Cooking pot',d:'Cook meals here. Eat one for a buff; only one meal works at a time',cost:{stone:8,copperbar:2,wood:4},run:()=>{INV.pot++;autoSlot('pot')}},
  {g:'Building',n:'Alchemy table',d:'Brew potions and recall stones here',cost:{wood:8,glowcap:2,crystal:1},show:()=>!!ACT.b1,run:()=>{INV.alch++;autoSlot('alch')}},
- {g:'Building',n:'Sorter',d:'Tap it to send everything in your bag into the crates, depots and vaults within 12 tiles, matching items first',cost:{wood:6,ironbar:2,copperbar:2},run:()=>{INV.sorter++;autoSlot('sorter')}},
+ {g:'Building',n:'Wooden door',d:'Opens for you as you walk up and stays shut to monsters. Put it in a gap in your wall',cost:{wood:6},run:()=>{INV.door++;autoSlot('door')}},
+ {g:'Building',n:'Iron door',d:'A heavy iron door. Opens for you, stays shut to monsters',cost:{ironplate:2,ironbar:1},show:()=>(ACT.got&&ACT.got.ironplate)||INV.idoor>0,run:()=>{INV.idoor++;autoSlot('idoor')}},
  {g:'Building',n:'Display stand',d:'Hold an item and tap the stand to show it off',cost:{wood:4,stone:4},run:()=>{INV.stand++;autoSlot('stand')}},
  {g:'Building',n:'Flower pot',d:'Meadow decoration',cost:{stone:2,sapling:1},run:()=>{INV.flowerpot++;autoSlot('flowerpot')}},
  {g:'Building',n:'Woven rug ×2',d:'A rug you can walk on',cost:{gel:2,wood:2},run:()=>{INV.rug+=2;autoSlot('rug')}},
@@ -3611,11 +3612,10 @@ RECIPES.push(
  {g:'Gear',n:'Strider boots',d:'Move 12% faster, water and rot no longer slow you, and your dash recharges faster',cost:{jelly:2,ironplate:2,gel:6},show:()=>!!ACT.b1&&!P.boots,run:()=>{P.boots=1}},
  {g:'Gear',n:'Compass',d:'Tap the map to drop pins (tap a pin to remove it). An arrow points you to the nearest one',cost:{copperbar:3,ironbar:1},show:()=>!P.compass,run:()=>{P.compass=1;toast('Open the map (M) and tap anywhere to drop a pin')}},
  {g:'Gear',n:'Mining helmet',d:'+3 light and mine 15% faster',cost:{copperbar:3,ironbar:1,glowcap:2},show:()=>!P.mhelm,run:()=>{P.mhelm=1}},
- {g:'Armor',n:'Wooden shield',d:'Hold Use to block. Blocks half the damage from the front; raise it just in time to parry',cost:{wood:8,copperbar:1},show:()=>!P.shield&&!INV.shield,run:()=>{P.shield=1;INV.shield=1;giveTool('shield');offAutoEquip('shield')}},
- {g:'Armor',n:'Iron shield',d:'Blocks all damage from the front, with an easier parry',cost:{ironplate:4,wood:2},show:()=>(P.shield||0)<2&&!(INV.shield&&!P.shield),run:()=>{P.shield=2;INV.shield=1;giveTool('shield');offAutoEquip('shield')}},
+ {g:'Armor',n:'Wooden shield',d:'Goes in your off hand. Hold Q (or Block) to block half the damage from the front; raise it just in time to parry',cost:{wood:8,copperbar:1},show:()=>!P.shield&&!INV.shield,run:()=>{P.shield=1;INV.shield=1;offAutoEquip('shield')}},
+ {g:'Armor',n:'Iron shield',d:'Goes in your off hand. Blocks all damage from the front, with an easier parry',cost:{ironplate:4,wood:2},show:()=>(P.shield||0)<2&&!(INV.shield&&!P.shield),run:()=>{P.shield=2;INV.shield=1;offAutoEquip('shield')}},
  {g:'Armor',n:'Twin blade',d:'A second sword for your off hand. Dual wield: faster swings for less stamina, and your charged hit becomes a spinning slash. You can\'t block while dual wielding',cost:{copperbar:3,wood:2},show:()=>P.sword>=2&&!INV.twinblade,run:()=>{INV.twinblade=1;offAutoEquip('twinblade')}},
- {g:'Gear',n:'Lantern',d:'Hang it in your off hand for a bright light that never burns out. Brighter than a torch',cost:{ironplate:1,crystal:2,torch:1},show:()=>!!ACT.b1&&!INV.lantern,run:()=>{INV.lantern=1;offAutoEquip('lantern')}},
- {g:'Armor',n:'Heart aegis',d:'The easiest parry of all. Every parry sends out a heartbeat shockwave',cost:{heartshard:4,wardenplate:4},show:()=>!!ACT.mended&&(P.shield||3)<4,run:()=>{P.shield=4;INV.shield=1;giveTool('shield');offAutoEquip('shield')}},
+ {g:'Armor',n:'Heart aegis',d:'The easiest parry of all. Every parry sends out a heartbeat shockwave',cost:{heartshard:4,wardenplate:4},show:()=>!!ACT.mended&&(P.shield||3)<4,run:()=>{P.shield=4;INV.shield=1;offAutoEquip('shield')}},
  {g:'Food',st:65,n:'Grilled minnow',d:FOODS.f_minnow.d,cost:{minnow:1,wood:1},run:()=>{INV.f_minnow++;autoSlot('f_minnow')}},
  {g:'Food',st:65,n:'Glowcap skewer',d:FOODS.f_skewer.d,cost:{glowcap:2,wood:1},run:()=>{INV.f_skewer++;autoSlot('f_skewer')}},
  {g:'Food',st:65,n:'Sprout salad',d:FOODS.f_salad.d,cost:{sprout:1,glowcap:1},run:()=>{INV.f_salad++;autoSlot('f_salad')}},
@@ -3666,7 +3666,7 @@ function toolTexNew(k){const t=k==='spear'?P.spear||1:k==='rod'?P.rod||1:P.shiel
   else if(k==='rod'){g.strokeStyle='#14101a';g.lineWidth=3;g.beginPath();g.moveTo(2,15);g.lineTo(13,2);g.stroke();g.strokeStyle=t>=2?'#e6c050':'#8a5c34';g.lineWidth=1.5;g.stroke();g.strokeStyle='#e8e8f0';g.lineWidth=1;g.beginPath();g.moveTo(13,2);g.lineTo(14,11);g.stroke();g.fillStyle='#ff5a5a';g.fillRect(13,10,3,3)}
   else{const C=[0,['#8a5c34','#b08a5a'],['#9aa0a8','#e8e2d6'],['#6e5634','#c9a24a'],['#a03a4a','#ff6a80']][t];g.fillStyle='#14101a';g.fillRect(3,1,10,14);g.fillStyle=C[0];g.fillRect(4,2,8,12);g.fillStyle=C[1];g.fillRect(4,2,8,2);g.fillRect(7,4,2,9);g.fillRect(5,7,6,2)}});return toolCache[key]}
 // ---- drawing the new objects ----
-function drawNewObj(o,i,sx,sy,now){const u=T,cx=sx+u/2,cy=sy+u/2;const sh=()=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*.88,u*.4,u*.12,0,0,7);ctx.fill()};
+function drawNewObj(o,i,sx,sy,now){if(o===77||o===78){doorDraw(o,i,sx,sy,now);return}const u=T,cx=sx+u/2,cy=sy+u/2;const sh=()=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*.88,u*.4,u*.12,0,0,7);ctx.fill()};
  if(o===76){drawHeartTree(i,sx,sy,now);return}
  if(o===75){const c=['#ff7ab0','#ffe060','#b8a0ff','#ffffff','#ff9a5a'];for(let k=0;k<3;k++){const fx=sx+T*(.2+hash2(i,k,1)*.6),fy=sy+T*(.25+hash2(k,i,2)*.55),sw=Math.sin(now*1.6+i+k)*T*.03;ctx.strokeStyle='#3f7a2c';ctx.lineWidth=Math.max(1,T*.05);ctx.beginPath();ctx.moveTo(fx,fy+T*.14);ctx.lineTo(fx+sw,fy);ctx.stroke();ctx.fillStyle=c[(i+k*3)%5];ctx.beginPath();ctx.arc(fx+sw,fy,T*.07,0,7);ctx.fill();ctx.fillStyle='#ffe9a0';ctx.fillRect(fx+sw-1,fy-1,2,2)}return}
  if(o===74){ctx.fillStyle='#14101a';ctx.fillRect(sx+u*.04,sy+u*.14,u*.92,u*.72);ctx.fillStyle='#a03a3a';ctx.fillRect(sx+u*.08,sy+u*.18,u*.84,u*.64);ctx.fillStyle='#e0b050';ctx.fillRect(sx+u*.24,sy+u*.36,u*.52,u*.28);ctx.fillStyle='#a03a3a';ctx.fillRect(sx+u*.34,sy+u*.44,u*.32,u*.12);return}
@@ -3711,7 +3711,7 @@ const _drawInv=drawInv;drawInv=function(){_drawInv();const g=$('invGrid');if(!g)
  if(ACT.mended)h+=`<div class="row" style="margin:0 0 10px"><button class="big alt" id="bSprite">Heart sprite: ${ACT.sprite!==0?'Following':'Resting'}</button></div>`;
  h+=`<p style="color:var(--dim);margin:2px 0 8px">Fish log: ${Object.keys(fl).length} of 5 kinds caught${Object.keys(fl).length?' · '+Object.keys(fl).map(k=>FISHK[k][0]+' ×'+fl[k]).join(', '):''}</p>`;
  g.insertAdjacentHTML('afterbegin',h);const bs=$('bSprite');if(bs)bs.onclick=()=>{ACT.sprite=ACT.sprite!==0?0:1;sfx('click');drawInv()};g.querySelectorAll('.charm').forEach(b=>b.onclick=()=>{const k=b.dataset.c;P.charms=P.charms||[];if(P.charms.includes(k))P.charms=P.charms.filter(x=>x!==k);else{if(P.charms.length>=2)P.charms.shift();P.charms.push(k)}sfx('click');drawInv()})};
-SHOW_ORDER.push(['Food and potions',[...Object.keys(FOODS),...Object.keys(POTS),'recall']],['Fish',Object.keys(FISHK)],['Throwables and ammo',['bomb','storch','flare','farrow','garrow']],['Camp pieces',['pot','alch','sorter','stand','flowerpot','rug','corallamp','citylamp','bonelamp','banner']]);
+SHOW_ORDER.push(['Food and potions',[...Object.keys(FOODS),...Object.keys(POTS),'recall']],['Fish',Object.keys(FISHK)],['Throwables and ammo',['bomb','storch','flare','farrow','garrow']],['Camp pieces',['door','idoor','pot','alch','stand','flowerpot','rug','corallamp','citylamp','bonelamp','banner']]);
 SHOW_ORDER[0][1].push('spear','rod');
 $('bigmap').addEventListener('click',e=>{if(!P.compass||!BMT){if(!P.compass&&!ACT.pinTip){ACT.pinTip=1;toast('Craft a compass to drop pins on the map')}return}const r=$('bigmap').getBoundingClientRect(),X=(e.clientX-r.left)*512/r.width,Y=(e.clientY-r.top)*512/r.height,x=BMT.bx+X/BMT.sc,y=BMT.by+Y/BMT.sc,L=LAYM?LAYER:0;
  ACT.pins=ACT.pins||[];const near=ACT.pins.findIndex(p=>(p.l||0)===L&&Math.hypot(p.x-x,p.y-y)<6/BMT.sc*2+2);if(near>=0)ACT.pins.splice(near,1);else{if(ACT.pins.filter(p=>(p.l||0)===L).length>=8){toast('Up to 8 pins per layer. Tap one to remove it');return}ACT.pins.push({x,y,l:L})}sfx('click');drawBigMap()});
@@ -4318,17 +4318,17 @@ function autoArm(k){AUTOARM=false;AUTOT=null;const h=HOT[selIdx]||null;if(!autoO
 addEventListener('dragstart',e=>e.preventDefault());addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});
 
 // ================= off hand =================
-const OFFL=['shield','twinblade','torch','lantern'],OFFN={shield:'Shield',twinblade:'Twin blade',torch:'Torch',lantern:'Lantern'};
+const OFFL=['shield','twinblade','torch'],OFFN={shield:'Shield',twinblade:'Twin blade',torch:'Torch',lantern:'Lantern'};
 const OFFB={btn:false,rmb:false};
 NAMES.twinblade=NAMES.twinblade||'Twin blade';NAMES.lantern=NAMES.lantern||'Lantern';
 MKNEW.lantern=g=>{g.fillStyle='#3a2c1c';g.fillRect(13,3,6,3);g.fillRect(9,6,14,3);g.fillStyle='#c9a24a';g.fillRect(10,9,12,16);g.fillStyle='#ffe9a0';g.fillRect(12,11,8,12);g.fillStyle='#fff8d8';g.fillRect(14,13,4,7);g.fillStyle='#3a2c1c';g.fillRect(9,25,14,3);g.fillRect(15,9,2,16)};
 const offOwned=k=>k==='torch'?(INV.torch||0)>0:k==='shield'?(INV.shield||0)>0:(INV[k]||0)>0;
 const TWOHAND=['bow','rootbow','spear'];
-function offAct(){const k=ACT.off;if(!k||!offOwned(k)||P.swim)return null;if(TWOHAND.includes(held()))return null;if(k==='shield'&&held()==='shield')return null;return k}
+function offAct(){const k=ACT.off;if(!k||!offOwned(k)||P.swim)return null;if(TWOHAND.includes(held()))return null;return k}
 const dualOn=()=>offAct()==='twinblade'&&held()==='sword'&&P.sword>0;
 const offLight=()=>{const k=offAct();return k==='torch'?3:k==='lantern'?5:0};
 function offAutoEquip(k){if(!ACT.off||!offOwned(ACT.off)){ACT.off=k;toast(OFFN[k]+' equipped in your off hand'+(k==='shield'?'. Hold Q (or the Block button) to block':'')+'. Change it with F or in Items')}updOff()}
-function cycleOff(){const opts=[null,...OFFL.filter(offOwned)];if(opts.length===1){toast('Nothing to hold in your off hand yet. Shields, a twin blade, a torch or a lantern go there');return}let j=opts.indexOf(ACT.off&&offOwned(ACT.off)?ACT.off:null);ACT.off=opts[(j+1)%opts.length];sfx('click');toast('Off hand: '+(ACT.off?OFFN[ACT.off]:'empty'));updOff();if(!$('invp').classList.contains('hidden'))drawInv()}
+function cycleOff(){const opts=[null,...OFFL.filter(offOwned)];if(opts.length===1){toast('Nothing to hold in your off hand yet. Shields, a twin blade or a torch go there');return}let j=opts.indexOf(ACT.off&&offOwned(ACT.off)?ACT.off:null);ACT.off=opts[(j+1)%opts.length];sfx('click');toast('Off hand: '+(ACT.off?OFFN[ACT.off]:'empty'));updOff();if(!$('invp').classList.contains('hidden'))drawInv()}
 function updOff(){const k=offAct(),b=$('bBlock');if(b)b.classList.toggle('hidden',k!=='shield');const o=$('bOff');if(o)o.textContent=ACT.off&&offOwned(ACT.off)?OFFN[ACT.off].split(' ')[0]:'Off';
  const c=$('offChip');if(c){const kk=ACT.off&&offOwned(ACT.off)?ACT.off:null;c.title='Off hand (F): '+(kk?OFFN[kk]:'empty');c.classList.toggle('dim',!k);const cv2=c.querySelector('canvas');if(cv2){const g=cv2.getContext('2d');g.clearRect(0,0,32,32);if(kk){const ic=kk==='twinblade'?newToolIcon('sword'):newIcon(kk)||itemTex(kk);if(ic){g.imageSmoothingEnabled=false;g.drawImage(ic,0,0,32,32)}}}}}
 function twinSpin(){if(P.st<10){toast('Too tired for a spinning slash');return}heavyStrike();const d=dmg()*(S.f13?2.4:1.6);for(const e of EN){if(e.hide)continue;if(Math.hypot(e.x-P.x,e.y-P.y)<2.3&&los(P.x,P.y,e.x,e.y))hitEnemy(e,d,true)}
@@ -4347,8 +4347,35 @@ function drawOffHand(sx,sy,u,a,now){const k=offAct();if(!k)return;const side=a-M
  addEventListener('blur',()=>{OFFB.btn=false;OFFB.rmb=false})})();
 
 function offSection(){const own=OFFL.filter(offOwned);const cur=ACT.off&&offOwned(ACT.off)?ACT.off:null;const tch=document.body.classList.contains('touch');
- const note=!own.length?'Shields, a twin blade, a torch or a lantern can go here.':cur==='shield'?(tch?'Hold the Block button to block.':'Hold Q, or the right mouse button with a weapon or tool, to block.'):cur==='twinblade'?'Dual wield while you hold your sword.':cur?'A light that follows you.':'';
+ const note=!own.length?'Shields, a twin blade or a torch can go here.':cur==='shield'?(tch?'Hold the Block button to block.':'Hold Q, or the right mouse button with a weapon or tool, to block.'):cur==='twinblade'?'Dual wield while you hold your sword.':cur?'A light that follows you.':'';
  return `<h3>Off hand <small style="color:var(--dim);font-weight:400">${tch?'tap Off to switch':'press F to switch'}</small></h3><div class="row offrow">${['none',...own].map(k=>`<button class="big ${((k==='none'&&!cur)||k===cur)?'':'alt'}" data-off="${k}">${k==='none'?'Empty':OFFN[k]}</button>`).join('')}</div><p style="color:var(--dim);margin:4px 0 10px;font-size:13px">${note}${TWOHAND.length?' Bows and spears need both hands.':''}</p>`}
+
+// ---------- doors ----------
+NEWPL.door=77;NEWO[77]='door';NEWPL.idoor=78;NEWO[78]='idoor';OSOL[77]=0;OSOL[78]=0;OBJC[77]=[150,100,60];OBJC[78]=[160,166,176];
+NAMES.door='Wooden door';NAMES.idoor='Iron door';INV.door=INV.door||0;INV.idoor=INV.idoor||0;
+MKNEW.door=g=>{g.fillStyle='#5a3a1e';g.fillRect(7,2,18,28);g.fillStyle='#9a6a3a';g.fillRect(9,4,14,24);g.fillStyle='#7a5228';g.fillRect(9,11,14,2);g.fillRect(9,20,14,2);g.fillStyle='#e8c860';g.fillRect(19,15,3,3)};
+MKNEW.idoor=g=>{g.fillStyle='#4a4e56';g.fillRect(7,2,18,28);g.fillStyle='#9aa0aa';g.fillRect(9,4,14,24);g.fillStyle='#6e737c';for(const y of [6,14,22])g.fillRect(9,y,14,2);g.fillStyle='#d0d4da';for(const [x,y] of [[10,5],[21,5],[10,26],[21,26]])g.fillRect(x,y,2,2);g.fillStyle='#e8c860';g.fillRect(19,15,3,3)};
+const DOORS=new Set();
+function doorDraw(o,i,sx,sy,now){const u=T,x=i%W,y=(i/W)|0,horiz=(wall[i-1]||wall[i+1])&&!(wall[i-W]||wall[i+W]),open=running&&Math.hypot(x+.5-P.x,y+.5-P.y)<1.45;
+ if(open!==DOORS.has(i)){if(open)DOORS.add(i);else DOORS.delete(i);if(running)sfx('click')}
+ const wood=o===77,c0=wood?'#5a3a1e':'#4a4e56',c1=wood?'#9a6a3a':'#9aa0aa',c2=wood?'#7a5228':'#6e737c',th=u*.62;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(sx+u*.06,sy+u*.06,u*.88,u*.88);
+ if(!open){if(horiz){ctx.fillStyle=c0;ctx.fillRect(sx,sy+u/2-th/2-2,u,th+4);ctx.fillStyle=c1;ctx.fillRect(sx+3,sy+u/2-th/2+1,u-6,th-2);ctx.fillStyle=c2;for(let k=1;k<4;k++)ctx.fillRect(sx+u*k/4,sy+u/2-th/2+1,2,th-2)}
+  else{ctx.fillStyle=c0;ctx.fillRect(sx+u/2-th/2-2,sy,th+4,u);ctx.fillStyle=c1;ctx.fillRect(sx+u/2-th/2+1,sy+3,th-2,u-6);ctx.fillStyle=c2;for(let k=1;k<4;k++)ctx.fillRect(sx+u/2-th/2+1,sy+u*k/4,th-2,2)}
+  ctx.fillStyle='#e8c860';ctx.fillRect(horiz?sx+u*.72:sx+u/2-2,horiz?sy+u/2-2:sy+u*.72,4,4)}
+ else{ctx.fillStyle=c0;if(horiz){ctx.fillRect(sx,sy+u*.1,th*.7,u*.8);ctx.fillStyle=c1;ctx.fillRect(sx+2,sy+u*.12,th*.7-4,u*.76)}else{ctx.fillRect(sx+u*.1,sy,u*.8,th*.7);ctx.fillStyle=c1;ctx.fillRect(sx+u*.12,sy+2,u*.76,th*.7-4)}}
+ ctx.restore()}
+// ---------- tidy-up of older saves: Sorter and off-hand lantern refunds, shields to the off hand ----------
+function tidyMigrate(){let msg=[];
+ const sweep=()=>{let n=0;for(let i=0;i<obj.length;i++)if(obj[i]===67){obj[i]=0;n++}return n};
+ const ns=(INV.sorter||0)+sweep();if(ns>0){INV.sorter=0;INV.wood=(INV.wood||0)+6*ns;INV.ironbar=(INV.ironbar||0)+2*ns;INV.copperbar=(INV.copperbar||0)+2*ns;msg.push('The sorter was removed; you got its materials back')}
+ if(INV.lantern>0){INV.lantern=0;INV.ironplate=(INV.ironplate||0)+1;INV.crystal=(INV.crystal||0)+2;INV.torch=(INV.torch||0)+1;if(ACT.off==='lantern')ACT.off=INV.torch>0?'torch':null;msg.push('The off-hand lantern was merged into the regular lanterns; you got its materials back')}
+ if(ACT.off==='lantern')ACT.off=null;
+ for(let j=0;j<HOT.length;j++)if(HOT[j]==='sorter'||HOT[j]==='lantern')HOT[j]=null;
+ if(HOT.includes('shield')){for(let j=0;j<HOT.length;j++)if(HOT[j]==='shield')HOT[j]=null;if(INV.shield>0&&!ACT.off){ACT.off='shield';msg.push('Your shield now lives in your off hand: hold Q (or Block) to block, F to switch')}}
+ else if(INV.shield>0&&!ACT.off&&!ACT.tidyv){ACT.off='shield'}
+ ACT.tidyv=1;if(msg.length)setTimeout(()=>msg.forEach(m=>toast(m)),1200);try{drawHotbar();updOff()}catch(e){}}
+let SORTT=0;function sorterTick(dt){SORTT-=dt;if(SORTT>0)return;SORTT=4;let n=0;for(let i=0;i<obj.length;i++)if(obj[i]===67){obj[i]=0;n++}if(n){INV.wood=(INV.wood||0)+6*n;INV.ironbar=(INV.ironbar||0)+2*n;INV.copperbar=(INV.copperbar||0)+2*n;toast('A leftover sorter was removed; you got its materials back')}}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
