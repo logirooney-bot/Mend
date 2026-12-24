@@ -939,7 +939,7 @@ function traceRoute(si){// breadth-first search over the track network: finds th
   for(let e=0;e<4;e++){const n=(cy+DIRS[e][1])*W+cx+DIRS[e][0];if(!prev.has(n)&&isR(n)){prev.set(n,cur);q.push(n)}}}
  return other}
 function updCarts(dt){routeT-=dt;if(routeT<=0){routeT=1.2;for(const k of [...CARTS.keys()]){const m=M.get(k);if(!m||m.t!==14)CARTS.delete(k)}
-  for(const [i,m] of M){if(m.t!==14)continue;if(m.mode!=='send'){m.route=null;continue}const c=CARTS.get(i);if(c&&c.p>0)continue;const r=traceRoute(i),dst=r&&M.get(r.to);
+  for(const [i,m] of M){if(m.t!==14)continue;if(!m.manual)m.mode=stationNearQuarry(i)?'send':'recv';if(m.mode!=='send'){m.route=null;continue}const c=CARTS.get(i);if(c&&c.p>0)continue;const r=traceRoute(i),dst=r&&M.get(r.to);
    if(!r||!dst||dst.mode!=='recv'){m.route=r&&dst?-2:null;if(c&&!c.n)CARTS.delete(i);continue}m.route=r.to;m.dist=r.path.length;if(!c)CARTS.set(i,{path:r.path,to:r.to,p:0,dir:0,load:{},n:0,wait:0});else{c.path=r.path;c.to=r.to}}}
  for(const [i,c] of CARTS){const m=M.get(i);if(!m)continue;const L=c.path.length-1;
   if(c.dir===0){if(c.p<=0){c.wait-=dt;if(m.n>0&&c.n<40){for(const k in m.store){const t=Math.min(m.store[k],40-c.n);if(t>0){c.load[k]=(c.load[k]||0)+t;c.n+=t;m.store[k]-=t;m.n-=t;if(!m.store[k])delete m.store[k]}if(c.n>=40)break}c.wait=1}if(c.n>0&&c.wait<=0){c.dir=1;sfx('wind',(c.path[0]%W)+.5,(c.path[0]/W|0)+.5)}}
@@ -1267,8 +1267,8 @@ function drawMach(){const i=machOpen,m=M.get(i);if(!m){closeMach();return}
  else if(m.t===12){let n=0;for(const [j,o] of M)if(o.pw&&o.t!==12&&o.t!==13&&Math.hypot(j%W-i%W,(j/W|0)-(i/W|0))<=8)n++;prog=Math.min(1,m.coal/20);body=row('Fuel',m.coal+' coal / 20'+(m.coal?'':' <span style="color:var(--red)">(off)</span>'))+row('Range','8 tiles, plus power poles')+row('Powering',n+' machines nearby')+row('Burns','1 coal every 15s while powering something')+`<div class="pb"><i id="mPb"></i></div>`;bt=btn('acoal',`Add coal (${INV.coal})`,!INV.coal||m.coal>=20)}
  else if(m.t===13){body=row('Status',m.pw?'Powered: carries power 6 tiles further':'<span style="color:var(--red)">No power: place it within 8 tiles of a generator, or 6 of another powered pole</span>')}
  else if(m.t===14){const rv=m.mode==='recv',c=CARTS.get(i),ks=Object.keys(m.store).filter(k=>m.store[k]>0);
-  body=row('Mode',rv?'Receive: unloads carts, then passes items to machines it touches, or walk past to collect':'Send: loads its contents into a cart')+(rv?'':row('Track',m.route>0?`Connected to a receiving station ${m.dist} tiles away`:m.route===-2?'<span style="color:var(--red)">The station at the other end is set to Send. Switch it to Receive</span>':'<span style="color:var(--red)">No track to another station. Lay rails starting right beside this station, side to side (no diagonals), all the way to a second station</span>')+row('Cart',!c?'None':c.dir===1?'Heading out with '+c.n+' items':c.dir===-1?'Coming back':c.p>0?'Unloading':'Loading')+(m.route>0&&!m.n&&!(c&&c.n)?row('Waiting','<span style="color:var(--acc)">No ore to send yet. Put a quarry right next to this station: it loads the station by itself</span>'):''))+(ks.length?ks.map(k=>row(NAMES[k],m.store[k])).join(''):row('Contents','Empty'))+row('Total',m.n+' / '+ST[14]);
-  bt=btn('mode',rv?'Switch to Send':'Switch to Receive',0,1)+btn('col','Take all',!ks.length)+btn('rot','Rotate '+ARROW[(m.d+1)%4],0,1)}
+  body=row('Mode',(rv?'Receive: unloads carts, then passes items to machines it touches, or walk past to collect':'Send: loads its contents into a cart')+(m.manual?' <small style="color:var(--dim)">(set by hand)</small>':' <small style="color:var(--dim)">(automatic: '+(rv?'no quarry next to it':'a quarry is next to it')+')</small>'))+(rv?'':row('Track',m.route>0?`Connected to a receiving station ${m.dist} tiles away`:m.route===-2?'<span style="color:var(--red)">The station at the other end is set to Send. Switch it to Receive</span>':'<span style="color:var(--red)">No track to another station. Lay rails starting right beside this station, side to side (no diagonals), all the way to a second station</span>')+row('Cart',!c?'None':c.dir===1?'Heading out with '+c.n+' items':c.dir===-1?'Coming back':c.p>0?'Unloading':'Loading')+(m.route>0&&!m.n&&!(c&&c.n)?row('Waiting','<span style="color:var(--acc)">No ore to send yet. Put a quarry right next to this station: it loads the station by itself</span>'):''))+(ks.length?ks.map(k=>row(NAMES[k],m.store[k])).join(''):row('Contents','Empty'))+row('Total',m.n+' / '+ST[14]);
+  bt=btn('mode',rv?'Switch to Send':'Switch to Receive',0,1)+(m.manual?btn('auto','Back to automatic',0,1):'')+btn('col','Take all',!ks.length)+btn('rot','Rotate '+ARROW[(m.d+1)%4],0,1)}
  else{const ks=Object.keys(m.store).filter(k=>m.store[k]>0).sort((a,b)=>STORABLE().indexOf(a)-STORABLE().indexOf(b));body=ks.length?ks.map(k=>row(NAMES[k],m.store[k])).join('')+row('Total',m.n+' / '+ST[m.t]):row('Contents','Empty');bt=btn('sall','Store all materials',m.n>=ST[m.t]||!STORABLE().some(k=>INV[k]>0))+btn('col','Take all',!ks.length)}
  const hp=Math.round(m.hp??mhp());if(hp<mhp()){body=row('Condition',m.br?'<span style="color:var(--red)">Broken by slimes</span>':hp+' / '+mhp())+body;bt=btn('fix',`Repair (2 stone, have ${INV.stone})`,INV.stone<2)+bt}
  bt+=btn('up','Pick up',0,1);
@@ -1282,7 +1282,8 @@ $('mBtns').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
  if(a.startsWith('pl:')){const k=a.slice(3);if(INV[k]>0&&!m.plant){INV[k]--;m.plant={k,t:0,dur:PLANTS[k].dur};sfx('place')}}
  if(a==='harv'&&m.plant&&m.plant.t>=m.plant.dur){giveMany(PLANTS[m.plant.k].give());m.plant=null;sfx('pick')}
  if(a==='rot')m.d=(m.d+1)%4;
- if(a==='mode'){if(m.t===11)m.mode=m.mode==='gear'?'plate':'gear';else if(m.t===14){m.mode=m.mode==='recv'?'send':'recv';routeT=0}}
+ if(a==='mode'){if(m.t===11)m.mode=m.mode==='gear'?'plate':'gear';else if(m.t===14){m.mode=m.mode==='recv'?'send':'recv';m.manual=true;routeT=0}}
+ if(a==='auto'&&m.t===14){m.manual=false;m.mode=stationNearQuarry(machOpen)?'send':'recv';routeT=0}
  if(a==='abar'){const n=Math.min(INV.ironbar,10-m.inb);m.inb+=n;INV.ironbar-=n}
  if(a==='aplate'){const n=Math.min(INV.ironplate,10-m.inp);m.inp+=n;INV.ironplate-=n}
  if(a==='fix'&&INV.stone>=2){INV.stone-=2;m.hp=mhp();m.br=0;toast('Repaired')}
@@ -4396,6 +4397,8 @@ function placeOldTracks(){if(ACT.oldtr||LAYER!==0)return;ACT.oldtr=1;const Z=ZON
  try{save()}catch(e){}}
 let OTT=0;function oldTrackTick(dt){OTT-=dt;if(OTT>0)return;OTT=1;if(LAYER===0&&!ACT.oldtr&&running&&!DESC)placeOldTracks();
  if(!ACT.u_rail&&!ACT.carttip&&LAYER===0){const px=Math.floor(P.x),py=Math.floor(P.y);for(let y=py-5;y<=py+5;y++)for(let x=px-5;x<=px+5;x++)if(obj[y*W+x]===13){ACT.carttip=1;toast('An old minecart sits on a broken track. Break it to learn how it was built');return}}}
+
+function stationNearQuarry(i){const x=i%W,y=i/W|0;for(let d=0;d<4;d++){const n=M.get((y+DIRS[d][1])*W+x+DIRS[d][0]);if(n&&(n.t===2||n.t===5))return true}return false}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
