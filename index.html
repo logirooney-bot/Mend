@@ -943,7 +943,7 @@ function updCarts(dt){routeT-=dt;if(routeT<=0){routeT=1.2;for(const k of [...CAR
    if(!r||!dst||dst.mode!=='recv'){m.route=r&&dst?-2:null;if(c&&!c.n)CARTS.delete(i);continue}m.route=r.to;m.dist=r.path.length;if(!c)CARTS.set(i,{path:r.path,to:r.to,p:0,dir:0,load:{},n:0,wait:0});else{c.path=r.path;c.to=r.to}}}
  for(const [i,c] of CARTS){const m=M.get(i);if(!m)continue;const L=c.path.length-1;
   if(c.dir===0){if(c.p<=0){c.wait-=dt;if(m.n>0&&c.n<40){for(const k in m.store){const t=Math.min(m.store[k],40-c.n);if(t>0){c.load[k]=(c.load[k]||0)+t;c.n+=t;m.store[k]-=t;m.n-=t;if(!m.store[k])delete m.store[k]}if(c.n>=40)break}c.wait=1}if(c.n>0&&c.wait<=0){c.dir=1;sfx('wind',(c.path[0]%W)+.5,(c.path[0]/W|0)+.5)}}
-   else{const r=M.get(c.to);if(r){for(const k in c.load){while(c.load[k]>0&&r.n<ST[14]){r.store[k]=(r.store[k]||0)+1;r.n++;c.load[k]--;c.n--}if(!c.load[k])delete c.load[k]}}if(c.n<=0){c.n=0;c.dir=-1}}}
+   else{const r=M.get(c.to);if(r){for(const k in c.load){while(c.load[k]>0&&(r.n<ST[14]?(r.store[k]=(r.store[k]||0)+1,r.n++,true):spillOver(r,k))){c.load[k]--;c.n--}if(!c.load[k])delete c.load[k]}}if(c.n<=0){c.n=0;c.dir=-1}}}
   else{c.p+=c.dir*dt*5;if(c.p>=L){c.p=L;c.dir=0}else if(c.p<=0){c.p=0;c.dir=0}}}}
 function drawCarts(){for(const [,c] of CARTS){const L=c.path.length-1,k=Math.max(0,Math.min(L,c.p)),a=c.path[Math.floor(k)],b=c.path[Math.min(L,Math.floor(k)+1)],f=k-Math.floor(k),x=(a%W+.5)*(1-f)+(b%W+.5)*f,y=((a/W|0)+.5)*(1-f)+((b/W|0)+.5)*f,sx=x*T-camX,sy=y*T-camY;if(sx<-T||sy<-T||sx>CW+T||sy>CH+T)continue;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(sx-T*.4,sy+T*.28,T*.8,T*.12);ctx.fillStyle='#3d424b';ctx.fillRect(sx-T*.38,sy-T*.22,T*.76,T*.48);ctx.fillStyle='#5d6470';ctx.fillRect(sx-T*.34,sy-T*.18,T*.68,T*.12);
@@ -1033,7 +1033,7 @@ function accept(m,item){
  if(m.t===11){if(item==='coal'){if(m.coal>=10)return false;m.coal++;return true}if(m.mode==='plate'&&item==='ironbar'&&m.inb<10){m.inb++;return true}if(m.mode==='gear'&&item==='ironplate'&&m.inp<10){m.inp++;return true}return false}
  if(m.t===12){if(item!=='coal'||m.coal>=20)return false;m.coal++;return true}
  if(m.t===13)return false;
- if(isStore(m.t)){if(m.n>=ST[m.t])return false;m.store[item]=(m.store[item]||0)+1;m.n++;return true}
+ if(isStore(m.t)){if(m.n>=ST[m.t])return spillOver(m,item);m.store[item]=(m.store[item]||0)+1;m.n++;return true}
  if(m.t===3){if(!m.q)m.q=[];if(item==='coal'){if(m.coal>=20)return false;m.coal++;return true}if(forgeAccepts(m,item)&&m.q.length<20){m.q.push(item);return true}return false}
  return false}
 function pushOut(i,d,item){const x=i%W+DIRS[d][0],y=((i/W)|0)+DIRS[d][1];if(x<0||y<0||x>=W||y>=H)return false;const m=M.get(y*W+x);if(!m)return false;const ok=accept(m,item);if(ok&&isStore(m.t))milestone('auto');return ok}
@@ -1267,9 +1267,9 @@ function drawMach(){const i=machOpen,m=M.get(i);if(!m){closeMach();return}
  else if(m.t===12){let n=0;for(const [j,o] of M)if(o.pw&&o.t!==12&&o.t!==13&&Math.hypot(j%W-i%W,(j/W|0)-(i/W|0))<=8)n++;prog=Math.min(1,m.coal/20);body=row('Fuel',m.coal+' coal / 20'+(m.coal?'':' <span style="color:var(--red)">(off)</span>'))+row('Range','8 tiles, plus power poles')+row('Powering',n+' machines nearby')+row('Burns','1 coal every 15s while powering something')+`<div class="pb"><i id="mPb"></i></div>`;bt=btn('acoal',`Add coal (${INV.coal})`,!INV.coal||m.coal>=20)}
  else if(m.t===13){body=row('Status',m.pw?'Powered: carries power 6 tiles further':'<span style="color:var(--red)">No power: place it within 8 tiles of a generator, or 6 of another powered pole</span>')}
  else if(m.t===14){const rv=m.mode==='recv',c=CARTS.get(i),ks=Object.keys(m.store).filter(k=>m.store[k]>0);
-  body=row('Mode',(rv?'Receive: unloads carts, then passes items to machines it touches, or walk past to collect':'Send: loads its contents into a cart')+(m.manual?' <small style="color:var(--dim)">(set by hand)</small>':' <small style="color:var(--dim)">(automatic: '+(rv?'no quarry next to it':'a quarry is next to it')+')</small>'))+(rv?'':row('Track',m.route>0?`Connected to a receiving station ${m.dist} tiles away`:m.route===-2?'<span style="color:var(--red)">The station at the other end is set to Send. Switch it to Receive</span>':'<span style="color:var(--red)">No track to another station. Lay rails starting right beside this station, side to side (no diagonals), all the way to a second station</span>')+row('Cart',!c?'None':c.dir===1?'Heading out with '+c.n+' items':c.dir===-1?'Coming back':c.p>0?'Unloading':'Loading')+(m.route>0&&!m.n&&!(c&&c.n)?row('Waiting','<span style="color:var(--acc)">No ore to send yet. Put a quarry right next to this station: it loads the station by itself</span>'):''))+(ks.length?ks.map(k=>row(NAMES[k],m.store[k])).join(''):row('Contents','Empty'))+row('Total',m.n+' / '+ST[14]);
-  bt=btn('mode',rv?'Switch to Send':'Switch to Receive',0,1)+(m.manual?btn('auto','Back to automatic',0,1):'')+btn('col','Take all',!ks.length)+btn('rot','Rotate '+ARROW[(m.d+1)%4],0,1)}
- else{const ks=Object.keys(m.store).filter(k=>m.store[k]>0).sort((a,b)=>STORABLE().indexOf(a)-STORABLE().indexOf(b));body=ks.length?ks.map(k=>row(NAMES[k],m.store[k])).join('')+row('Total',m.n+' / '+ST[m.t]):row('Contents','Empty');bt=btn('sall','Store all materials',m.n>=ST[m.t]||!STORABLE().some(k=>INV[k]>0))+btn('col','Take all',!ks.length)}
+  body=row('Mode',(rv?'Receive: unloads carts, then passes items to machines it touches, or walk past to collect':'Send: loads its contents into a cart')+(m.manual?' <small style="color:var(--dim)">(set by hand)</small>':' <small style="color:var(--dim)">(automatic: '+(rv?'no quarry next to it':'a quarry is next to it')+')</small>'))+(rv?'':row('Track',m.route>0?`Connected to a receiving station ${m.dist} tiles away`:m.route===-2?'<span style="color:var(--red)">The station at the other end is set to Send. Switch it to Receive</span>':'<span style="color:var(--red)">No track to another station. Lay rails starting right beside this station, side to side (no diagonals), all the way to a second station</span>')+row('Cart',!c?'None':c.dir===1?'Heading out with '+c.n+' items':c.dir===-1?'Coming back':c.p>0?'Unloading':'Loading')+(m.route>0&&!m.n&&!(c&&c.n)?row('Waiting','<span style="color:var(--acc)">No ore to send yet. Put a quarry right next to this station: it loads the station by itself</span>'):''))+(ks.length?ks.map(k=>row(NAMES[k],m.store[k])).join(''):row('Contents','Empty'))+row('Total',m.n+' / '+ST[14])+(rv?shareRow(i,m):'');
+  bt=(rv?btn('share',m.share===false?'Overflow sharing: Off':'Overflow sharing: On',0,1):'')+btn('mode',rv?'Switch to Send':'Switch to Receive',0,1)+(m.manual?btn('auto','Back to automatic',0,1):'')+btn('col','Take all',!ks.length)+btn('rot','Rotate '+ARROW[(m.d+1)%4],0,1)}
+ else{const ks=Object.keys(m.store).filter(k=>m.store[k]>0).sort((a,b)=>STORABLE().indexOf(a)-STORABLE().indexOf(b));body=ks.length?ks.map(k=>row(NAMES[k],m.store[k])).join('')+row('Total',m.n+' / '+ST[m.t]):row('Contents','Empty');body+=shareRow(i,m);bt=btn('sall','Store all materials',m.n>=ST[m.t]||!STORABLE().some(k=>INV[k]>0))+btn('col','Take all',!ks.length)+btn('share',m.share===false?'Overflow sharing: Off':'Overflow sharing: On',0,1)}
  const hp=Math.round(m.hp??mhp());if(hp<mhp()){body=row('Condition',m.br?'<span style="color:var(--red)">Broken by slimes</span>':hp+' / '+mhp())+body;bt=btn('fix',`Repair (2 stone, have ${INV.stone})`,INV.stone<2)+bt}
  bt+=btn('up','Pick up',0,1);
  const sig=body+bt;if(sig!==machSig){machSig=sig;$('mBody').innerHTML=body;$('mBtns').innerHTML=bt}
@@ -1282,6 +1282,7 @@ $('mBtns').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
  if(a.startsWith('pl:')){const k=a.slice(3);if(INV[k]>0&&!m.plant){INV[k]--;m.plant={k,t:0,dur:PLANTS[k].dur};sfx('place')}}
  if(a==='harv'&&m.plant&&m.plant.t>=m.plant.dur){giveMany(PLANTS[m.plant.k].give());m.plant=null;sfx('pick')}
  if(a==='rot')m.d=(m.d+1)%4;
+ if(a==='share'&&isStore(m.t)){m.share=m.share===false?true:false;sfx('click')}
  if(a==='mode'){if(m.t===11)m.mode=m.mode==='gear'?'plate':'gear';else if(m.t===14){m.mode=m.mode==='recv'?'send':'recv';m.manual=true;routeT=0}}
  if(a==='auto'&&m.t===14){m.manual=false;m.mode=stationNearQuarry(machOpen)?'send':'recv';routeT=0}
  if(a==='abar'){const n=Math.min(INV.ironbar,10-m.inb);m.inb+=n;INV.ironbar-=n}
@@ -4402,6 +4403,13 @@ function stationNearQuarry(i){const x=i%W,y=i/W|0;for(let d=0;d<4;d++){const n=M
 
 // a belt pointing straight back into the quarry doesn't take from it
 function quarryFacing(n,ni,qi){const tx=ni%W+DIRS[n.d][0],ty=(ni/W|0)+DIRS[n.d][1];return ty*W+tx===qi}
+
+// ---- overflow linking: full storage passes extra items to storage touching it ----
+const SPILLT=t=>t===4||t===8||t===9;   // crates, depots and vaults take overflow; cart stations only give it
+function idxOf(m){if(m._i!==undefined&&M.get(m._i)===m)return m._i;for(const [i,v] of M)if(v===m){Object.defineProperty(m,'_i',{value:i,writable:true,enumerable:false});return i}return -1}
+function spillCluster(i0){const seen=new Set([i0]),q=[i0],out=[];for(let h=0;h<q.length&&out.length<64;h++){const c=q[h],x=c%W,y=c/W|0;for(let d=0;d<4;d++){const n=(y+DIRS[d][1])*W+x+DIRS[d][0];if(seen.has(n))continue;seen.add(n);const nm=M.get(n);if(!nm||!SPILLT(nm.t)||nm.share===false||nm.br)continue;out.push(n);q.push(n)}}return out}
+function spillOver(m,item){if(m.share===false)return false;const i=idxOf(m);if(i<0)return false;for(const n of spillCluster(i)){const nm=M.get(n);if(nm.n<ST[nm.t]){nm.store[item]=(nm.store[item]||0)+1;nm.n++;return true}}return false}
+function shareRow(i,m){if(m.share===false)return row('Overflow','<span style="color:var(--dim)">Off: keeps to itself when full</span>');const cl=spillCluster(i);if(!cl.length)return row('Overflow','On: place a crate, depot or vault touching this one and extra items spill into it');let tot=0,cap=0;for(const n of cl){const nm=M.get(n);tot+=nm.n;cap+=ST[nm.t]}return row('Overflow',`On: linked to ${cl.length} more storage (${tot} / ${cap})`)}
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
