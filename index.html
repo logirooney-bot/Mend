@@ -246,7 +246,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
  <div class="row" style="margin-top:8px"><button class="big alt" id="bArt">World art: Enhanced</button><button class="big alt" id="bWea">Weather: On</button><button class="big alt" id="bFps">FPS counter: Off</button><button class="big alt" id="bAuto">Auto tool: On</button></div>
  <div class="row hidden" id="csRow" style="margin-top:8px"></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bBak">Back up saves</button><button class="big alt" id="bRes">Restore saves</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
- <div class="appv"><span id="appvT">Mend v24</span><button class="big alt" id="bUpd">Check for update</button></div>
+ <div class="appv"><span id="appvT">Mend v25</span><button class="big alt" id="bUpd">Check for update</button></div>
  <details class="how"><summary>How to play</summary>
  <dl class="ctl">
   <dt>Move</dt><dd>WASD or arrows · on touch, the stick at bottom left</dd>
@@ -856,7 +856,7 @@ const TREE=[
   {id:'f8',n:'Slayer',d:'Bosses take 25% more damage from you; nests break twice as fast',req:['f5','f4'],gate:'b1',c:'c'}]}];
 const GATEN={z1:'Reach The Shallows',z2:'Reach the Stone Halls',z3:'Reach The Deep',b1:'Defeat the Gloam Queen',b2:'Defeat the Lumite Colossus',b3:'Defeat the Tide Wyrm',b5:'Mend the Heart'};
 const MS={z1:'Reach The Shallows',z2:'Reach the Stone Halls',z3:'Reach The Deep',coal:'Find coal',copper:'Find copper',iron:'Find iron',crystal:'Find crystal',gel:'Collect slime gel',bar:'Smelt a bar',auto:'Have a machine deliver to a depot',b1:'Defeat the Gloam Queen',lumite:'Find lumite in the Deep',nest:'Destroy a slime nest',ruin:'Recover a ruin blueprint',cpick:'Craft a copper pickaxe',ipick:'Craft an iron pickaxe',lpick:'Craft a lumite pickaxe',heart:'Use a heart crystal',kill25:'Defeat 25 slimes',nest5:'Destroy 5 nests',ruins3:'Wake all three ruins',b2:'Defeat the Lumite Colossus',z4:'Reach the drowned caverns',b3:'Defeat the Tide Wyrm',tidestone:'Find tidestone',part:'Make an iron plate or gear'};
-const points=()=>Object.keys(ms).length+(ACT.bp||0)-skSpent();
+const points=()=>Object.keys(ms).length+(ACT.bp||0)+(ACT.wsp||0)-skSpent();
 function milestone(k){if(ms[k]||!MS[k])return;ms[k]=1;sfx('ms');toast('Skill point earned: '+MS[k],true);drawBadge();if(!$('skills').classList.contains('hidden'))drawSkills()}
 function drawBadge(){const p=points(),b=$('pts');b.textContent=p;b.classList.toggle('hidden',p<=0)}
 const lightR=()=>P.dark>0?3:Math.max(2,Math.round((P.light+offLight()+2*(S.e1||0)+(S.e8?3:0)+(P.mhelm?3:0)+bfAdd('light')-Math.floor(P.drain||0))*(P.swim&&!P.dive?.62:1))),maxHP=()=>{const b0=P.max+3*(S.f1||0)+(ACT.mw&&ACT.mw.st>=4?3:0);return b0+(bfHas('hp')?Math.max(1,Math.round(b0*.1)):0)},mhp=()=>S.g6?20:10;
@@ -1294,7 +1294,7 @@ const row=(a,b)=>`<div class="mrow"><span>${a}</span><b>${b}</b></div>`;
 const btn=(a,l,dis,alt)=>`<button class="big ${alt?'alt':''}" data-a="${a}" ${dis?'disabled':''}>${l}</button>`;
 function outDesc(i,m){const x=i%W+DIRS[m.d][0],y=((i/W)|0)+DIRS[m.d][1];const t=(x>=0&&y>=0&&x<W&&y<H)?machT[y*W+x]:0;const nb=[0,1,2,3].filter(d=>d!==m.d).map(d=>{const nx=i%W+DIRS[d][0],ny=((i/W)|0)+DIRS[d][1];return nx>=0&&ny>=0&&nx<W&&ny<H?machT[ny*W+nx]:0}).filter(t=>t&&t!==1&&t!==6&&t!==13);return ARROW[m.d]+' '+(t===1?'into a conveyor':t===3?'into a smelter':t===11?'into a press (iron bars or plates only)':isStore(t)?'into a '+MN[t].toLowerCase():t?'into a '+MN[t].toLowerCase():nb.length?'into the '+[...new Set(nb)].map(t=>MN[t].toLowerCase()).join(' and ')+' next to it':'nothing there yet; output waits inside')}
 function tryOpenMach(x,y){if(!running||paused)return false;const wx=(x+camX)/T,wy=(y+camY)/T,tx=Math.floor(wx),ty=Math.floor(wy);if(tx<0||ty<0||tx>=W||ty>=H)return false;
- if(EN.some(e=>Math.hypot(e.x-wx,e.y-wy)<.9))return false;const i=ty*W+tx;if(obj[i]>=79&&obj[i]<=90&&ACT.mw){const o=obj[i];if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(o===81)openTrader('shop');else if(o===79)openMend();else if(o===82||o===88||o===90)openSmith();else if(o===83||o===86)openBoard();else if(o===84)openWaystone(i);else if(o===85)useFountain();else if(o===87)toast('From the lookout you can see the lamps all the way to the meadow.');else if(o===89)toast('The hearth is warm. It smells like bread.');else if(o===80)toast('The beacon burns bright.');return true}if(obj[i]>=65&&obj[i]<69&&!['pick','axe','shovel'].includes(held())){if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(newTap(i))return true}if(obj[i]===7){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openFocus();return true}
+ if(EN.some(e=>Math.hypot(e.x-wx,e.y-wy)<.9))return false;const i=ty*W+tx;if(VILL.length&&LAYER===0){const vk=villAt(tx+.5,ty+.5);if(vk>=0){const v=VILL[vk];if(Math.hypot(P.x-v.x,P.y-v.y)>3){toast('Move closer to talk');return true}openVillager(v,vk);return true}}if(obj[i]>=79&&obj[i]<=90&&ACT.mw){const o=obj[i];if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(o===81)openTrader('shop');else if(o===79)openMend();else if(o===82||o===88||o===90)openSmith();else if(o===83||o===86)openBoard();else if(o===84)openWaystone(i);else if(o===85)useFountain();else if(o===87)toast('From the lookout you can see the lamps all the way to the meadow.');else if(o===89)toast('The hearth is warm. It smells like bread.');else if(o===80)toast('The beacon burns bright.');return true}if(obj[i]>=65&&obj[i]<69&&!['pick','axe','shovel'].includes(held())){if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(newTap(i))return true}if(obj[i]===7){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openFocus();return true}
  if(obj[i]===5){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openAltar();return true}if(obj[i]===19){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openBed(i);return true}if(obj[i]===9){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openBenchP(i);return true}if(obj[i]===11||obj[i]===14||obj[i]===17||obj[i]===18){if(!inReach(tx,ty)){toast('Move closer to use that');return true}obj[i]===11?openChest(i):obj[i]===14?usePump(i):obj[i]===17?openGate():useStair();return true}if((obj[i]>=20&&obj[i]<=34&&obj[i]!==28)||obj[i]===37||obj[i]===40||obj[i]===42||obj[i]===43||obj[i]===44||obj[i]===49||(obj[i]>=50&&obj[i]<=64&&obj[i]!==60&&obj[i]!==61)){if(!inReach(tx,ty)){toast('Move closer to use that');return true}cityTap(i);return true}if(!machT[i])return false;
  if(!inReach(tx,ty)){toast('Move closer to use that');return true}openMach(i);return true}
 function openMach(i){closePanels();machOpen=i;machSig='';act=null;$('mach').classList.remove('hidden');const m=M.get(i);
@@ -1526,6 +1526,7 @@ function update(dt){
  $('zone').textContent=rgn===1?(REGT&&Math.hypot(P.x-REGT.x,P.y-REGT.y)<20?'Sunken mine town':P.swim?'Drowned caverns · underwater':'Drowned caverns'):rgn===2?'Crystal reef':rgn===6?'The Shattered Sky · '+skyZone():rgn===4?'The Hollow · '+holZone():rgn===3?'Buried City · '+(['','','','','Citadel plaza','Collapsed streets','Flooded market','Sand quarter','Old foundry','Stair landing'][cityCell(Math.floor(P.x),Math.floor(P.y))]||'Outskirts'):z===0&&BIGM?meadowSub():ZONES[z][1];$('clock').textContent=`Day ${si.day} · ${si.name}`+(CREAT()?' · Creative':'');
 }
 function place(i,tx,ty){const it=held();if(!isPlace(it))return;
+ if(bossNow()&&!CREAT()){if(!place.warned||performance.now()-place.warned>3000){toast('You can\'t build during a boss fight');place.warned=performance.now()}return}
  if(machT[i]||(obj[i]&&obj[i]!==75))return;
  if(it==='conveyor'&&dragLast&&INV.conveyor>0&&Math.abs(tx-dragLast.tx)+Math.abs(ty-dragLast.ty)===1){const d=DIRS.findIndex(([a,b])=>a===tx-dragLast.tx&&b===ty-dragLast.ty);rot=d;const pm=M.get(dragLast.i);if(pm&&pm.t===1)pm.d=d;drawSelName()}
  if(it==='drill'||it==='drill2'){if(!(it==='drill'?DRILLABLE:DRILL2)[wall[i]]){if(wall[i]||placeCd>-1){toast(it==='drill'?'Quarries go on a stone, coal, copper or iron vein':'Quarry Mk IIs go on stone, deepstone, coal, copper, iron or lumite');placeCd=.6}return}}
@@ -1552,7 +1553,7 @@ function place(i,tx,ty){const it=held();if(!isPlace(it))return;
  else if(it==='sapling')plantSap(i,DAY*.4);
  else if(it==='rail')obj[i]=12;
  else if(it==='bed')obj[i]=19;
- else if(newObj(it))obj[i]=newObj(it);
+ else if(newObj(it)){obj[i]=newObj(it);if(it==='wstone'&&ACT.mw)ACT.mw.ws3={i,l:LAYER}}
  else if(MT[it]){addMachine(i,MT[it],rot);if(it==='conveyor')dragLast={i,tx,ty};if(it==='station'){const r=traceRoute(i);if(r&&M.get(r.to)){M.get(i).mode='recv';toast('Connected by track: this station will receive')}routeT=0}}
  else wall[i]={stone:9,wood:10,dirt:2,hplank:27,skybrick:31}[it];
  INV[it]--;placeCd=.18;sfx('place');if(it==='htree'){ACT.htp={i,l:LAYM?LAYER:0,t:time};toast('You planted the heart tree. Give it a few days to bloom',true)}drawHotbar()}
@@ -1611,7 +1612,7 @@ function drawFocus(){
  $('fcGrid').querySelectorAll('.fcc.mir').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;FC.g[k]=FC.g[k]===1?2:1;FC.moves++;sfx('click');const r=fcTrace(FC.g,FC.sr);
   if(r.x===FN&&r.y===FC.tr){drawFocus();sfx('altar');setTimeout(()=>{FC=null;closeFocus();shake=.4;burst(CHAM.x+.5,CHAM.y+5.5,'#7ff0ff',30);toast('The beam strikes the heart. The ground shudders…',true);setTimeout(()=>{if(running&&!C2)startCol(!!ACT.b2)},1100)},500)}else drawFocus()});
  $('fcReset').onclick=()=>{FC=fcNew();drawFocus()}}
-function startCol(re){sfx('roar');C2={x:CHAM.x+.5,y:CHAM.y+.5,hp:950,max:950,state:'walk',t:2.4,wa:0,ph:1,hurt:0,stun:0,re:!!re,last:'',py:[]};for(const [a,b] of [[-5,-3],[5,-3],[-5,4],[5,4]]){const i=(CHAM.y+b)*W+CHAM.x+a;if(!wall[i]&&!machT[i]&&!obj[i]&&Math.hypot(CHAM.x+a+.5-P.x,CHAM.y+b+.5-P.y)>1.5)wall[i]=13}BPJ.length=0;
+function startCol(re){sfx('roar');C2={x:CHAM.x+.5,y:CHAM.y+.5,hp:1150,max:1150,state:'walk',t:2.4,wa:0,ph:1,hurt:0,stun:0,re:!!re,last:'',py:[]};for(const [a,b] of [[-5,-3],[5,-3],[-5,4],[5,4]]){const i=(CHAM.y+b)*W+CHAM.x+a;if(!wall[i]&&!machT[i]&&!obj[i]&&Math.hypot(CHAM.x+a+.5-P.x,CHAM.y+b+.5-P.y)>1.5)wall[i]=13}BPJ.length=0;
  $('bossName').textContent='The Lumite Colossus';$('bossbar').classList.remove('hidden');shake=.5;toast('The Lumite Colossus awakens. Its armor is too hard: dodge its charge so it slams into a wall or pillar',true);bossIntro('col')}
 const colWP=k=>{const a=C2.wa+k*Math.PI*2/3;return{x:C2.x+Math.cos(a)*1.05,y:C2.y+Math.sin(a)*.8-.2}};
 function colPylons(n){const ba=Math.random()*6.28;for(let k=0;k<n;k++){const a=ba+k/n*Math.PI*2;let x=CHAM.x+.5+Math.cos(a)*6,y=CHAM.y+.5+Math.sin(a)*5;if(solidAt(Math.floor(x),Math.floor(y))){x=CHAM.x+.5+Math.cos(a)*4;y=CHAM.y+.5+Math.sin(a)*3.5}C2.py.push({x,y,hp:22,max:22,cd:2+Math.random()*2,hurt:0})}sfx('brk',CHAM.x,CHAM.y,8)}
@@ -1910,7 +1911,7 @@ function drawGate(){const cost=ACT.b3?6:3;
  $('gpHint').onclick=()=>{const p=gpSolve(GP.c,GP.v,GP.g);GP.hint=p&&p.length?p[0]:null;GP.sel=-1;drawGate()};
  $('gpReset').onclick=()=>{const c=GP.c,g=GP.g;GP={c,v:[c[0],0,0],g,moves:0,sel:-1,hint:null};drawGate()}}
 // the Wyrm
-function startWyrm(re){const L=wyrmLair();sfx('roar');C3={x:L.x+.5,y:L.y+.5,hp:1400,max:1400,ph:1,state:'sub',t:2.4,re:!!re,hurt:0,seg:[],a:Math.random()*6.28,surge:0,wave:-1,last:'',up:false};for(let k=0;k<12;k++)C3.seg.push({x:C3.x,y:C3.y});BPJ.length=0;
+function startWyrm(re){const L=wyrmLair();sfx('roar');C3={x:L.x+.5,y:L.y+.5,hp:1700,max:1700,ph:1,state:'sub',t:2.4,re:!!re,hurt:0,seg:[],a:Math.random()*6.28,surge:0,wave:-1,last:'',up:false};for(let k=0;k<12;k++)C3.seg.push({x:C3.x,y:C3.y});BPJ.length=0;
  $('bossName').textContent='The Tide Wyrm';$('bossbar').classList.remove('hidden');shake=.5;toast('The Tide Wyrm rises. Only its head can be hurt, and only when it surfaces',true);bossIntro('wyrm')}
 function wyClamp(x,y){const L=ACT.reg.lair,dx=x-L.x-.5,dy=y-L.y-.5,d=Math.hypot(dx,dy);if(d>12.5){x=L.x+.5+dx/d*12.5;y=L.y+.5+dy/d*12.5}return[x,y]}
 function wyMove(tx,ty,sp,dt){const dx=tx-C3.x,dy=ty-C3.y,d=Math.hypot(dx,dy);if(d<.05)return;const s=Math.min(d,sp*dt);const[nx,ny]=wyClamp(C3.x+dx/d*s,C3.y+dy/d*s);C3.dir=Math.atan2(dy,dx);
@@ -2292,7 +2293,7 @@ function wakeWardenPanel(i){if(C4)return;const first=!ACT.b4;cityPanel(first?"Th
 // ---------------- the fight ----------------
 function wdCenter(){const G=cityGeo();return{x:G.cx+.5,y:G.cy+.5}}
 function wdClamp(x,y){const c=wdCenter(),dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d>8.2){x=c.x+dx/d*8.2;y=c.y+dy/d*8.2}return[x,y]}
-function startWarden(re){const p=cityPt(Math.PI,6.6);sfx('roar');C4={x:p.x+.5,y:p.y+.5,hp:1800,max:1800,ph:1,state:'walk',t:2.4,face:Math.atan2(P.y-p.y,P.x-p.x),re:!!re,hurt:0,vis:1,beamA:0,last:'',behind:0,mx:p.x+.5,my:p.y+.5};BPJ.length=0;
+function startWarden(re){const p=cityPt(Math.PI,6.6);sfx('roar');C4={x:p.x+.5,y:p.y+.5,hp:2200,max:2200,ph:1,state:'walk',t:2.4,face:Math.atan2(P.y-p.y,P.x-p.x),re:!!re,hurt:0,vis:1,beamA:0,last:'',behind:0,mx:p.x+.5,my:p.y+.5};BPJ.length=0;
  for(const e of [...EN])if(e.kind==='sentinel')EN.splice(EN.indexOf(e),1);
  $('bossName').textContent='The Warden';$('bossbar').classList.remove('hidden');shake=.5;toast('The Warden wakes. Its shield blocks from the front: get behind it, or strike when it overreaches',true);bossIntro('warden')}
 const wdShieldUp=()=>C4&&C4.vis&&!['recover','beam','stuck','toCenter','sink','under','lock'].includes(C4.state);
@@ -2694,7 +2695,7 @@ function ensureFin(){if(!ACT.fin)ACT.fin={v:0};if(!ACT.fin.v)finLayout();finFloo
 function finTapCore(){if(C5)return;if(ACT.mended){toast('The Heart beats strong and clean. Its light is warm');return}
  const re=!!ACT.b5;cityPanel(re?'The Rot':'The core of the Heart',re?'Something stirs in the Heart again. Fight the Rot for a rematch?':'The Heart\'s core is buried under a living mass of rot. A hundred eyes open as you come closer. This is what has been eating the Heart.',[{l:re?'Fight it again':'Fight the Rot',fn:()=>{closeCity();startRot(re)}},{l:'Not yet',alt:1,fn:closeCity}])}
 // ---------------- the Rot ----------------
-const ROTHP=2600;
+const ROTHP=3100;
 function startRot(re){const G=finGeo();C5={x:G.cx+.5,y:G.cy+.5,hp:ROTHP,max:ROTHP,ph:1,state:'walk',t:2.4,re,hurt:0,parts:null,beat:4.6,ex:0,pulse:-1,pt:3.2,fa:0,last:'',r:1.35};BPJ.length=0;EN.length=0;
  const [x0,y0]=[G.cx-14,G.cy-14];for(let y=y0;y<y0+29;y++)for(let x=x0;x<x0+29;x++)if(obj[y*W+x]===38)obj[y*W+x]=0;
  $('bossName').textContent='The Rot';$('bossbar').classList.remove('hidden');shake=.5;sfx('roar');toast('The Rot wakes. Its lunges leave rot behind: stay on clean floor',true);bossIntro('rot')}
@@ -3257,7 +3258,9 @@ function drawAltar(){
  $('altGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{pzFlip(PZ.g,+b.dataset.k);PZ.moves++;
   if(PZ.g.every(v=>v)){PZ=null;closeAltar();shake=.35;const ax=LAIR.x+.5,ay=LAIR.y-6+.5;burst(ax,ay,'#ffd27a',30);burst(ax,ay,'#c45ad6',30);toast('Every candle burns. The altar answers…',true);sfx('altar');setTimeout(()=>{if(running&&!B)startBoss(!!ACT.b1)},1200)}else drawAltar()});
  $('altReset').onclick=()=>{PZ=pzNew();drawAltar()}}
-function hurtPlayer(n,fx,fy){if(CREAT()||P.inv>0||P.dash>0)return false;if(sealBlock())return false;if(shieldBlock(fx,fy,n))return false;n=Math.max(1,n-(S.f6?1:0));{const red=armorDef()*.04;if(red>0){const a=n*(1-red);n=Math.floor(a)+(Math.random()<a%1?1:0);if(n<=0){P.inv=.5;pop(P.x,P.y,'blocked','#c9ced6');sfx('clink',P.x,P.y);return false}}}P.hp-=n;if(P.recall>0){P.recall=0;toast('The recall broke when you were hit')}sfx('hurt');hurtFlash=.35;pop(P.x,P.y,'-'+n,'#ff6a5a');P.inv=1;P.lastHit=0;
+const BOSSMUL={q:1,c:1.5,w:1.9,d:2.1,r:3.2};
+const bossNow=()=>B&&B.hp>0?'q':C2&&C2.hp>0?'c':C3&&C3.hp>0?'w':C4&&C4.hp>0?'d':C5&&C5.hp>0?'r':null;
+function hurtPlayer(n,fx,fy){if(CREAT()||P.inv>0||P.dash>0)return false;{const bk=bossNow();if(bk&&BOSSMUL[bk]>1)n=Math.max(1,Math.round(n*BOSSMUL[bk]))}if(sealBlock())return false;if(shieldBlock(fx,fy,n))return false;n=Math.max(1,n-(S.f6?1:0));{const red=armorDef()*.04;if(red>0){const a=n*(1-red);n=Math.floor(a)+(Math.random()<a%1?1:0);if(n<=0){P.inv=.5;pop(P.x,P.y,'blocked','#c9ced6');sfx('clink',P.x,P.y);return false}}}P.hp-=n;if(P.recall>0){P.recall=0;toast('The recall broke when you were hit')}sfx('hurt');hurtFlash=.35;pop(P.x,P.y,'-'+n,'#ff6a5a');P.inv=1;P.lastHit=0;
  if(fx!==undefined){const l=Math.hypot(P.x-fx,P.y-fy)||1;move(P,(P.x-fx)/l*.7,(P.y-fy)/l*.7,.3)}burst(P.x,P.y,'#e0503a',6);shake=Math.max(shake,.12);if(P.hp<=0)P.dying=1;return true}
 function broodN(n,lvl){for(let k=0;k<n;k++){const a=k/n*6.28+Math.random()*.4,x=B.x+Math.cos(a)*1.7,y=B.y+Math.sin(a)*1.7;if(!hit(x,y,.3)){const hp=4+lvl*3;EN.push(mkSlime(x,y,Math.min(3,lvl+1),'basic',{hp,max:hp,dmg:1+lvl,kx:Math.cos(a)*5,ky:Math.sin(a)*5,boss:1}))}}burst(B.x,B.y,'#3fc4b0',16)}
 function hitBoss(a){const x=B.exposed?2:1;sfx('hit',B.x,B.y);pop(B.x,B.y-.6,Math.round(a*x*(S.f8?1.25:1)),x>1?'#ffd27a':'#e8b8ff');B.hp-=a*x*(S.f8?1.25:1);B.hurt=.15;burst(B.x,B.y-.3,x>1?'#ffd27a':'#c45ad6',x>1?8:5);
@@ -4593,14 +4596,15 @@ const WSST=[
  {k:'hall',n:'Hearth Hall',ic:'🏠',d:'A big timber lodge with a hearth and a bed. A waystone links it to camp, and a trader sets up a stall.',c:{wood:600,stone:1200,coal:300,gel:20},who:'Mira the trader'},
  {k:'smithy',n:'Smithy',ic:'⚒',d:'A stone forge and Brann the smith, who reinforces your pickaxe, axe and weapons. Ten levels each.',c:{stone:1600,copper:900,iron:500,coal:600},who:'Brann the smith'},
  {k:'store',n:'Storehouse',ic:'📦',d:'A storehouse with two big vaults, and Pell\'s job board with paid work every day. Jobs pay Mender marks.',c:{wood:800,stone:1500,copperbar:200,ironbar:120},who:'Pell the quartermaster'},
- {k:'tower',n:'Watchtower',ic:'🗼',d:'A watchtower and lamps all the way from the meadow. +1 heart, and night creatures keep off the lit road.',c:{stone:2500,iron:1200,coal:1200,glowcap:20},who:'the lamplighters'},
+ {k:'tower',n:'Watchtower',ic:'🗼',d:'A watchtower and lamps all the way from the meadow. +1 heart, night creatures keep off the lit road, and you get a Waystone to place anywhere you like.',c:{stone:2500,iron:1200,coal:1200,glowcap:20},who:'the lamplighters'},
  {k:'plaza',n:'Plaza',ic:'⛲',d:'A stone square with a fountain and villagers. The fountain gives a speed boost, Mira starts selling crystal, and you earn the Mender look.',c:{stone:3000,copper:2000,iron:1500,crystal:25},who:'the villagers'}];
 OSOL[79]=1;NEWL[79]=3;OBJC[79]=[200,160,90];OSOL[80]=1;NEWL[80]=14;OBJC[80]=[255,170,60];OSOL[81]=1;NEWL[81]=6;OBJC[81]=[200,80,60];
 for(const [o,l,c] of [[82,5,[160,110,80]],[83,3,[90,150,90]],[84,8,[120,220,255]],[85,4,[120,190,255]],[86,2,[190,150,100]],[87,13,[170,170,180]],[88,10,[255,140,60]],[89,9,[255,150,70]],[90,0,[90,90,100]]]){OSOL[o]=1;NEWL[o]=l;OBJC[o]=c}
 const WSDEC={planter:[91,'Flower planter'],pbench:[92,'Park bench'],mstatue:[93,'Mender statue'],lantpost:[94,'Lantern post'],crates:[95,'Crate stack']};
 for(const k in WSDEC){const [o,nm]=WSDEC[k];NEWPL[k]=o;NEWO[o]=k;NAMES[k]=nm;OSOL[o]=k==='planter'||k==='crates'||k==='mstatue'?1:0;OBJC[o]=[180,150,110]}
 NEWL[94]=11;NEWL[93]=2;
-SHOW_ORDER.push(['Waystation decor',Object.keys(WSDEC)]);
+NEWPL.wstone=84;NEWO[84]='wstone';NAMES.wstone='Waystone';MKNEW.wstone=g=>{g.fillStyle='#14101a';g.fillRect(9,4,14,26);g.fillStyle='#7a8290';g.fillRect(10,5,12,24);g.fillStyle='#959daa';g.fillRect(10,5,4,24);g.fillStyle='#8cebff';g.fillRect(15,9,3,3);g.fillRect(13,14,7,2);g.fillRect(15,17,3,6);g.fillRect(13,24,7,2)};
+SHOW_ORDER.push(['Waystation decor',[...Object.keys(WSDEC),'wstone']]);
 let MENDF='',MENDT=0,WSOWN=new Set(),TOWNF=new Map(),WSPLAN=null,WSPK='',WSBT=0,FWK=[],VILL=[];
 // ---------- layout ----------
 function wsOps(st){const o=[],F2=(x,y,s)=>o.push([x,y,'f',s]),Wl=(x,y,t)=>o.push([x,y,'w',t]),O=(x,y,id)=>o.push([x,y,'o',id]),C=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push([x,y,'c',0])};
@@ -4682,9 +4686,9 @@ function mendBuild(){const m=ACT.mw;if(!mendDone())return;const P2=wsPlan()[m.st
  const st=m.st;m.st++;m.bi=0;m.got={};MENDF='';LR=null;
  if(st===0)wsCampStone();
  if(st===4){(ACT.skins||(ACT.skins={})).mender=1;wsVillagers()}
- if(st===3)P.hp=Math.min(maxHP(),P.hp+3);
+ if(st===3){P.hp=Math.min(maxHP(),P.hp+3);wsGive('wstone',1)}
  wsFireworks(m.x,m.y-2);mendFloor();wsOwnRebuild();
- const msg=['The Hearth Hall is open! Mira set up her stall, and the waystone hums.','The Smithy is lit. Brann can reinforce your tools now.','The Storehouse is open. Check Pell\'s job board for work.','The Watchtower stands. +1 heart, and the road is lit.','The Old Waystation is mended! Villagers move in, the fountain runs, Mira sells crystal, and the Mender look is yours.'][st];
+ const msg=['The Hearth Hall is open! Mira set up her stall, and the waystone hums.','The Smithy is lit. Brann can reinforce your tools now.','The Storehouse is open. Check Pell\'s job board for work.','The Watchtower stands: +1 heart, a lit road, and a Waystone of your own. Place it anywhere to add a stop to the waystone network.','The Old Waystation is mended! Villagers move in, the fountain runs, Mira sells crystal, and the Mender look is yours.'][st];
  toast(msg,true);openMend()}
 function wsCampStone(){if(ACT.mw.ws2!==undefined&&obj[ACT.mw.ws2]===84)return;for(let r=3;r<10;r++)for(let k=0;k<16;k++){const a=k/16*6.283,x=Math.round(CX+.5+Math.cos(a)*r),y=Math.round(CY+.5+Math.sin(a)*r),i=y*W+x;
   if(!wall[i]&&!obj[i]&&!machT[i]&&floor[i]!==F.WATER&&floor[i]!==F.DWATER&&!(Math.floor(P.x)===x&&Math.floor(P.y)===y)){obj[i]=84;ACT.mw.ws2=i;WSOWN.add(i);return}}}
@@ -4699,9 +4703,9 @@ const VLOOK=[{sh:'#b0503a',ha:'#3a2a1e',sk:'#e8b890',hat:0},{sh:'#3a7a8a',ha:'#d
 const VLINES=['Fresh bread at the hearth tonight!','Brann says your pickaxe could use some love.','Have you seen the jobs on Pell\'s board?','The fountain water tastes like starlight.','The lamps keep the crawlers off the road.','I heard Mira got a new coat in.','Mind the slimes on the way out.','This place was rubble a week ago.','Thank you for mending all this.','Pell pays well for copper bars.'];
 function wsVillagers(){VILL=[];const m=ACT.mw;if(!m||m.st<5)return;for(let k=0;k<5;k++){const x=m.x-5+Math.floor(hash2(k,1,seed)*11)+.5,y=m.y+2+Math.floor(hash2(k,2,seed)*7)+.5;VILL.push({x,y,tx:x,ty:y,w:Math.random()*3,lk:VLOOK[k],say:null,sayT:0,ph:Math.random()*6})}}
 function villTick(dt){const m=ACT.mw;if(!m||m.st<5||LAYER!==0)return;if(!VILL.length)wsVillagers();const near=Math.hypot(P.x-m.x,P.y-m.y)<26;if(!near)return;
- for(const v of VILL){v.w-=dt;if(v.w<=0){v.tx=m.x+(Math.random()*12-6)+.5;v.ty=m.y+1.5+Math.random()*8;v.w=3+Math.random()*5}
+ const vrq=vReq();VILL.forEach((v,vk)=>{v.w-=dt;if(v.w<=0){const wait=vrq&&vrq.v===vk&&!vrq.done;v.tx=wait?m.x+.5+(Math.random()*3-1.5):m.x+(Math.random()*12-6)+.5;v.ty=wait?m.y+6.6+Math.random()*1.2:m.y+1.5+Math.random()*8;v.w=wait?6+Math.random()*4:3+Math.random()*5}
   const dx=v.tx-v.x,dy=v.ty-v.y,d=Math.hypot(dx,dy);if(d>.1){const s=Math.min(d,1.1*dt);const nx=v.x+dx/d*s,ny=v.y+dy/d*s;if(!solidAt(Math.floor(nx),Math.floor(ny),true)){v.x=nx;v.y=ny;v.ph+=dt*8}else v.w=0}
-  v.sayT-=dt;if(v.sayT<=0)v.say=null}
+  v.sayT-=dt;if(v.sayT<=0)v.say=null})
  const talking=VILL.some(v=>v.say)||NPCS.t>0;if(!talking&&Math.random()<dt*.15){const c=VILL.filter(v=>Math.hypot(P.x-v.x,P.y-v.y)<8);if(c.length){const v=c[Math.floor(Math.random()*c.length)];v.say=VLINES[Math.floor(Math.random()*VLINES.length)];v.sayT=4}}}
 function drawPerson(sx,sy,u,L,ph,now,face){const bob=Math.abs(Math.sin(ph))*u*.03,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+x*u,sy+y*u-bob,w*u,h*u)};
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(sx,sy+u*.3,u*.24,u*.08,0,0,7);ctx.fill();
@@ -4712,6 +4716,19 @@ function drawPerson(sx,sy,u,L,ph,now,face){const bob=Math.abs(Math.sin(ph))*u*.0
  if(face!=='up'){R(-.1,-.3,.05,.06,'#14101a');R(.05,-.3,.05,.06,'#14101a')}}
 function drawBubble(sx,sy,txt){ctx.font=`${Math.max(10,T*.32)|0}px "Pixelify Sans",monospace`;const w=ctx.measureText(txt).width+12,h=Math.max(16,T*.5);
  ctx.fillStyle='rgba(20,16,26,.88)';ctx.fillRect(sx-w/2,sy-h,w,h);ctx.strokeStyle='#ffd27a';ctx.lineWidth=1;ctx.strokeRect(sx-w/2+.5,sy-h+.5,w-1,h-1);ctx.fillStyle='#fff6e0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,sx,sy-h/2);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+
+// ---------- villager requests: small non-ore jobs, one villager at a time ----------
+const VREQ=[['minnow',6,'I\'m making fish pie. Could you catch me some minnows?'],['cavefish',4,'My grandmother swears by cavefish soup.'],['f_minnow',3,'I\'m too busy to cook. Grilled minnows, please?'],['f_skewer',3,'Glowcap skewers for the night watch?'],['f_salad',2,'I\'ve been told to eat greens. Sprout salad?'],
+ ['glowcap',12,'I want to light the square with glowcaps.'],['gel',15,'The fountain pipes leak. Gel would seal them.'],['feather',8,'I\'m stuffing pillows for the hall.'],['silk',6,'I\'m sewing banners for the plaza.'],['sapling',4,'This square needs trees!'],['torch',20,'The storehouse is so dark at night.'],['p_heal',2,'Brann burned his hand again. Healing draughts?']];
+const VREQDAYS=2;
+function vReq(){const m=ACT.mw;if(!m||m.st<5)return null;const per=Math.floor(time/(DAY*VREQDAYS));if(!m.vr||m.vr.per!==per){const rn=holRng((seed^((per+7)*2246822519))>>>0),r=VREQ[Math.floor(rn()*VREQ.length)];m.vr={per,v:Math.floor(rn()*5),k:r[0],n:r[1],line:r[2],mk:5+Math.floor(rn()*4),done:false}}return m.vr}
+function vReqLeft(){const t=(Math.floor(time/(DAY*VREQDAYS))+1)*DAY*VREQDAYS-time;return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function openVillager(v,idx){const r=vReq(),nm=['Tilda','Osk','Wren','Bram','Lisle'][idx]||'Villager';
+ if(!r||r.v!==idx||r.done){wsPanel(nm,`<p class="mdsub">"${VLINES[(idx*3+Math.floor(time/40))%VLINES.length]}"</p>${r&&r.done?`<p class="mdtip">Someone else will need a hand in ${vReqLeft()}.</p>`:''}`);return}
+ const have=tHave(r.k)>=r.n;
+ wsPanel(nm,`<p class="mdsub">"${r.line}"</p><div class="tdrow"><div class="rfbadge">!</div><div class="tdinfo"><b>${r.n} ${NAMES[r.k]||(FOODS[r.k]&&FOODS[r.k].n)||r.k}</b><span>Pays ${r.mk} marks</span><span class="${have?'tok':'tno'}">You have ${tHave(r.k)}</span></div></div>`,`<button class="big" id="vrGive" ${have?'':'disabled'}>Hand over</button>`);
+ $('vrGive').onclick=()=>{if(tHave(r.k)<r.n)return;tTake({[r.k]:r.n});r.done=true;const m=ACT.mw;m.marks=(m.marks||0)+r.mk;sfx('craft');toast(nm+': "Thank you!" +'+r.mk+' marks',true);v.say='Thank you so much!';v.sayT=3;closeWs()}}
+function villAt(wx,wy){let best=-1,bd=.9;VILL.forEach((v,k)=>{const d=Math.hypot(v.x-wx,v.y-.2-wy);if(d<bd){bd=d;best=k}});return best}
 // ---------- drawing: town floors, blueprint ghosts, scaffolding, people, pets ----------
 const TFC=new Map();
 function townTex(s,v){const k=s+v;let c=TFC.get(k);if(c)return c;c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
@@ -4735,7 +4752,7 @@ function drawWsWorld(now){const m=ACT.mw;if(!m||m.v!==2||(LAYM&&LAYER!==0))retur
    for(const [px,py] of poles){const sx=px*T-camX,sy=py*T-camY;ctx.fillStyle='#6b4a28';ctx.fillRect(sx-T*.06,sy-T*1.1,T*.12,T*1.1);ctx.fillStyle='#a07a48';ctx.fillRect(sx-T*.06,sy-T*1.1,T*.04,T*1.1)}
    ctx.fillStyle='#9a7448';const yy=y0*T-camY-T*.95,yb=(y1+1)*T-camY-T*.95;ctx.fillRect(x0*T-camX,yy,(x1+1-x0)*T,T*.12);ctx.fillRect(x0*T-camX,yb,(x1+1-x0)*T,T*.12)}}
  // villagers, with speech
- for(const v of VILL){const sx=v.x*T-camX,sy=v.y*T-camY;if(sx<-T||sy<-T||sx>CW+T||sy>CH+T)continue;drawPerson(sx,sy,T*.95,v.lk,v.ph,now,v.ty<v.y-.05?'up':'down');if(v.say)drawBubble(sx,sy-T*.75,v.say)}
+ const vr=vReq();VILL.forEach((v,k)=>{const sx=v.x*T-camX,sy=v.y*T-camY;if(sx<-T||sy<-T||sx>CW+T||sy>CH+T)return;drawPerson(sx,sy,T*.95,v.lk,v.ph,now,v.ty<v.y-.05?'up':'down');if(v.say)drawBubble(sx,sy-T*.75,v.say);else if(vr&&vr.v===k&&!vr.done){ctx.fillStyle='#ffd27a';ctx.font=`bold ${T*.5|0}px monospace`;ctx.textAlign='center';ctx.fillText('!',sx,sy-T*.62+Math.sin(now*4)*T*.05);ctx.textAlign='left'}})
  drawFireworks()}
 // NPC idle lines when you're close
 const NPCL={81:['Ore for looks! Finest coats this side of the meadow.','That hat would suit you.'],82:['Bring me iron and I\'ll make that pick sing.','Hot forge, hard steel.'],83:['Jobs are up on the board, fresh every day.','Marks for work, fair and square.']};let NPCS={i:-1,t:0,txt:''};
@@ -4808,28 +4825,31 @@ function drawWsObj(o,i,sx,sy,now){const u=T,cx=sx+u/2,R=(x,y,w,h,c)=>{ctx.fillSt
 function wsPanel(title,html,btns){closePanels();paused=true;act=null;$('wsT').textContent=title;$('wsS').innerHTML=html;$('wsB').innerHTML=(btns||'')+'<button class="big alt" id="wsClose">Close</button>';$('wsClose').onclick=closeWs;$('wsp').classList.remove('hidden')}
 function closeWs(){$('wsp').classList.add('hidden');if(running&&$('title').classList.contains('hidden'))paused=false}
 // waystone travel
-function openWaystone(i){const m=ACT.mw;const here=i===m.ws1?'ws':'camp',to=here==='ws'?'Camp':WSN,dest=here==='ws'?m.ws2:m.ws1;
- if(dest===undefined||obj[dest]!==84){wsPanel('Waystone','<p class="mdsub">The stone hums, but its twin is missing.</p>');return}
- wsPanel('Waystone',`<p class="mdsub">The rune glows. Step through to travel to <b>${to}</b>.</p>`,`<button class="big" id="wsGo">Travel to ${to}</button>`);
- $('wsGo').onclick=()=>{closeWs();sfx('altar');startDesc('home',{x:dest%W+.5,y:(dest/W|0)+1.5,l:0})}}
+function wsStops(){const m=ACT.mw,o=[];if(!m)return o;if(m.ws2!==undefined)o.push({k:'camp',n:'Camp',i:m.ws2,l:0});if(m.ws1!==undefined)o.push({k:'ws',n:WSN,i:m.ws1,l:0});if(m.ws3)o.push({k:'own',n:'Your waystone',i:m.ws3.i,l:m.ws3.l});return o}
+function openWaystone(i){const m=ACT.mw,stops=wsStops(),here=stops.find(s=>s.i===i&&s.l===LAYER),dest=stops.filter(s=>s!==here);
+ if(!dest.length){wsPanel('Waystone','<p class="mdsub">The stone hums, but there\'s nowhere linked to it yet.</p>');return}
+ wsPanel('Waystone',`<p class="mdsub">The rune glows. Where to?</p><div class="tdlist">${dest.map((d,n)=>`<div class="tdrow"><div class="rfbadge">✦</div><div class="tdinfo"><b>${d.n}</b><span>${d.k==='own'?'The waystone you placed'+(d.l?(d.l===1?' (underground)':' (in the deep)'):''):d.k==='camp'?'Next to your camp in the meadow':'The town you mended'}</span></div><button class="big" data-go="${n}">Travel</button></div>`).join('')}</div>${m.ws3?'':'<p class="mdtip">Finish the Watchtower to get a waystone you can place anywhere.</p>'}`);
+ $('wsS').onclick=e=>{const b=e.target.closest('button[data-go]');if(!b)return;const d=dest[+b.dataset.go];closeWs();sfx('altar');startDesc('home',{x:d.i%W+.5,y:(d.i/W|0)+1.5,l:d.l})}}
 // smith reinforcement
-const RFK=[['pick','Pickaxe','Mines stone and ore faster',.06],['axe','Axe','Chops trees faster',.08],['blade','Weapons','Swords, spears and bows hit harder',.04]];
+const RFK=[['pick','Pickaxe','Mines stone and ore faster',.06],['axe','Axe','Chops trees faster',.08],['blade','Weapons','Swords, spears and bows hit harder',.025]];
 const rfLv=k=>(ACT.rf&&ACT.rf[k])||0;
-function rfCost(n){const f=Math.pow(1.6,n);return {iron:Math.round(250*f),coal:Math.round(300*f),copper:Math.round(150*f)}}
+function rfCost(n){const f=Math.pow(1.45,n);return {iron:Math.round(250*f),coal:Math.round(300*f),copper:Math.round(150*f)}}
 function rfMine(h){if(h==='axe')return 1+.08*rfLv('axe');if(h==='pick'||h==='shovel')return 1+.06*rfLv('pick');return 1}
-function rfDmg(x){const L=rfLv('blade');if(!L)return x;return Math.max(x+(L>=10?2:L>=5?1:0),Math.round(x*(1+.04*L)))}
-function openSmith(){const rows=RFK.map(([k,n,d,p])=>{const L=rfLv(k),c=rfCost(L);return `<div class="tdrow"><div class="rfbadge">${L}<i>/10</i></div><div class="tdinfo"><b>${n}</b><span>${d}. Now ${k==='blade'?'+'+Math.round(4*L)+'% damage':'+'+Math.round(p*100*L)+'% speed'}</span>${L<10?`<span class="tdc">Next: ${tCostTxt(c)}</span>`:'<span class="tok">Fully reinforced</span>'}<div class="rfpips">${Array.from({length:10},(_,j)=>`<i class="${j<L?'on':''}"></i>`).join('')}</div></div>${L<10?`<button class="big" data-rf="${k}" ${tAfford(c)?'':'disabled'}>Reinforce</button>`:''}</div>`}).join('');
+function rfDmg(x){const L=rfLv('blade');if(!L)return x;return Math.max(x+(L>=4?1:0),Math.round(x*(1+.025*L)))}
+function openSmith(){const rows=RFK.map(([k,n,d,p])=>{const L=rfLv(k),c=rfCost(L);return `<div class="tdrow"><div class="rfbadge">${L}<i>/10</i></div><div class="tdinfo"><b>${n}</b><span>${d}. Now ${k==='blade'?'+'+(2.5*L)+'% damage':'+'+Math.round(p*100*L)+'% speed'}</span>${L<10?`<span class="tdc">Next: ${tCostTxt(c)}</span>`:'<span class="tok">Fully reinforced</span>'}<div class="rfpips">${Array.from({length:10},(_,j)=>`<i class="${j<L?'on':''}"></i>`).join('')}</div></div>${L<10?`<button class="big" data-rf="${k}" ${tAfford(c)?'':'disabled'}>Reinforce</button>`:''}</div>`}).join('');
  wsPanel('Brann\'s smithy',`<p class="mdsub">"Ten levels for each. Every one costs more than the last, and every one's worth it."</p><div class="tdlist">${rows}</div><p class="mdtip">Pays from your bag first, then storage inside the waystation clearing.</p>`);
  $('wsS').onclick=e=>{const b=e.target.closest('button[data-rf]');if(!b)return;const k=b.dataset.rf,L=rfLv(k),c=rfCost(L);if(L>=10||!tAfford(c))return;tTake(c);(ACT.rf||(ACT.rf={}))[k]=L+1;sfx('clink');sfx('craft');shake=Math.max(shake,.12);toast(RFK.find(r=>r[0]===k)[1]+' reinforced to level '+(L+1));openSmith()}}
 // job board
 const JOBP=[['stone',900,1800,3],['coal',450,900,3],['copper',450,900,3],['wood',300,600,3],['copperbar',80,180,4],['iron',300,700,4,'b1'],['ironbar',60,140,5,'b1'],['ironplate',30,70,5,'b1'],['gear',20,45,5,'b1'],['lumite',40,90,6,'b2'],['tidestone',25,55,6,'b3']];
-function wsJobs(){const m=ACT.mw;if(!m||m.st<3)return [];const day=skyInfo().day;if(!m.jobs||m.jobs.day!==day){const rn=holRng((seed^(day*2654435761))>>>0),pool=JOBP.filter(j=>!j[4]||ACT[j[4]]),list=[];const used=new Set();
+const JOBDAYS=3;const jobPer=()=>Math.floor(time/(DAY*JOBDAYS));
+function jobLeft(){const t=(jobPer()+1)*DAY*JOBDAYS-time,mm=Math.floor(t/60),ss=Math.floor(t%60);return mm+':'+String(ss).padStart(2,'0')}
+function wsJobs(){const m=ACT.mw;if(!m||m.st<3)return [];const day=jobPer();if(!m.jobs||m.jobs.day!==day){const rn=holRng((seed^((day+1)*2654435761))>>>0),pool=JOBP.filter(j=>!j[4]||ACT[j[4]]),list=[];const used=new Set();
   for(let k=0;k<3;k++){let j;let g=0;do{j=pool[Math.floor(rn()*pool.length)];g++}while(used.has(j[0])&&g<20);used.add(j[0]);const big=k===2,n=Math.round((j[1]+(j[2]-j[1])*rn())*(big?2:1)/10)*10,mk=Math.round(j[3]*(big?2.5:1)*(.8+rn()*.4));
    const bon=[['p_heal',2],['bomb',4],['crystal',3],['flare',4],['farrow',12],['f_stew',2]][Math.floor(rn()*6)];list.push({k:j[0],n,mk,b:bon,big,done:false})}
   m.jobs={day,list}}return m.jobs.list}
 function wsJobHave(j){return tHave(j.k)>=j.n}
-function openBoard(tab){const m=ACT.mw;tab=tab||'jobs';const day=skyInfo().day;let h=`<div class="tdtabs"><button class="${tab==='jobs'?'on':''}" data-tb="jobs">Jobs</button><button class="${tab==='shop'?'on':''}" data-tb="shop">Marks shop</button></div><p class="mdsub">You have <b class="mkc">${m.marks||0} marks</b>.</p>`;
- if(tab==='jobs'){h+='<div class="tdlist">'+wsJobs().map((j,n)=>`<div class="tdrow ${j.done?'jdone':''}"><div class="rfbadge">${j.big?'★':'#'+(n+1)}</div><div class="tdinfo"><b>${j.big?'Big order: ':''}${j.n.toLocaleString()} ${NAMES[j.k]||j.k}</b><span>Pays ${j.mk} marks + ${j.b[1]} ${NAMES[j.b[0]]||j.b[0]}</span>${j.done?'<span class="tok">Done. New jobs tomorrow.</span>':`<span class="${wsJobHave(j)?'tok':'tno'}">You have ${tHave(j.k).toLocaleString()}</span>`}</div>${j.done?'':`<button class="big" data-job="${n}" ${wsJobHave(j)?'':'disabled'}>Hand in</button>`}</div>`).join('')+`</div><p class="mdtip">New jobs every day (now day ${day}). Pays from your bag, then storage inside the waystation clearing, including the storehouse vaults.</p>`}
+function openBoard(tab){const m=ACT.mw;tab=tab||'jobs';let h=`<div class="tdtabs"><button class="${tab==='jobs'?'on':''}" data-tb="jobs">Jobs</button><button class="${tab==='shop'?'on':''}" data-tb="shop">Marks shop</button></div><p class="mdsub">You have <b class="mkc">${m.marks||0} marks</b>.</p>`;
+ if(tab==='jobs'){h+='<div class="tdlist">'+wsJobs().map((j,n)=>`<div class="tdrow ${j.done?'jdone':''}"><div class="rfbadge">${j.big?'★':'#'+(n+1)}</div><div class="tdinfo"><b>${j.big?'Big order: ':''}${j.n.toLocaleString()} ${NAMES[j.k]||j.k}</b><span>Pays ${j.mk} marks + ${j.b[1]} ${NAMES[j.b[0]]||j.b[0]}</span>${j.done?'<span class="tok">Done. New jobs soon.</span>':`<span class="${wsJobHave(j)?'tok':'tno'}">You have ${tHave(j.k).toLocaleString()}</span>`}</div>${j.done?'':`<button class="big" data-job="${n}" ${wsJobHave(j)?'':'disabled'}>Hand in</button>`}</div>`).join('')+`</div><p class="mdtip"><b>New jobs in ${jobLeft()}</b> (every 3 days). Pays from your bag, then storage inside the waystation clearing, including the storehouse vaults.</p>`}
  else{const spP=25+10*(ACT.wsp||0);const items=[['sp','Skill point',`+1 skill point to spend in the tree. ${5-(ACT.wsp||0)} left to buy.`,spP,(ACT.wsp||0)<5],
    ['pet_slime','Slime pal','A tiny slime that bounces after you.',30,!(ACT.pets&&ACT.pets.slime)],['pet_moth','Glow moth','A soft moth that lights the dark around you.',30,!(ACT.pets&&ACT.pets.moth)],['pet_pebble','Pebble','A little rock golem that waddles along.',45,!(ACT.pets&&ACT.pets.pebble)],
    ['planter','Flower planter','Decoration for your builds.',4,true],['pbench','Park bench','Decoration for your builds.',5,true],['lantpost','Lantern post','A warm light for your builds.',6,true],['crates','Crate stack','Decoration for your builds.',3,true],['mstatue','Mender statue','A statue of you. For showing off.',20,true]];
@@ -4841,7 +4861,7 @@ function openBoard(tab){const m=ACT.mw;tab=tab||'jobs';const day=skyInfo().day;l
   if(b.dataset.job!==undefined){const j=wsJobs()[+b.dataset.job];if(!j||j.done||!wsJobHave(j))return;tTake({[j.k]:j.n});j.done=true;m.marks=(m.marks||0)+j.mk;wsGive(j.b[0],j.b[1]);sfx('craft');sfx('clink');toast(`Job done: +${j.mk} marks, +${j.b[1]} ${NAMES[j.b[0]]||j.b[0]}`);if(wsJobs().every(x=>x.done)){m.marks+=3;toast('All of today\'s jobs done: +3 bonus marks',true)}openBoard('jobs');return}
   if(b.dataset.pet){ACT.pet=b.dataset.pet==='none'?null:b.dataset.pet;sfx('click');openBoard('shop');return}
   if(b.dataset.mk){const k=b.dataset.mk,p=+b.dataset.p;if((m.marks||0)<p)return;m.marks-=p;
-   if(k==='sp'){ACT.wsp=(ACT.wsp||0)+1;ACT.bp=(ACT.bp||0)+1;drawBadge&&drawBadge();toast('+1 skill point',true)}
+   if(k==='sp'){ACT.wsp=(ACT.wsp||0)+1;drawBadge&&drawBadge();toast('+1 skill point',true)}
    else if(k.startsWith('pet_')){const pk=k.slice(4);(ACT.pets||(ACT.pets={}))[pk]=1;ACT.pet=pk;toast(PETN[pk]+' joins you!',true)}
    else{wsGive(k,1);toast('+1 '+NAMES[k]+'. Find it in Items under Waystation decor.')}
    sfx('craft');openBoard('shop')}}}
@@ -4866,7 +4886,7 @@ function drawPetTo(g,k,x,y,u,now){const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect
  else if(k==='pebble'){const w=Math.sin(now*6)*.04;R(-.26,-.44+w,.52,.46,'#14101a');R(-.23,-.41+w,.46,.4,'#8a8a92');R(-.23,-.41+w,.46,.08,'#a8a8b0');R(-.14,-.28+w,.07,.07,'#ffd27a');R(.07,-.28+w,.07,.07,'#ffd27a');R(-.2,0,.12,.06,'#6a6a72');R(.08,0,.12,.06,'#6a6a72')}}
 function drawPet(now){if(!ACT.pet||!PETS.init)return;const sx=PETS.x*T-camX,sy=PETS.y*T-camY;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx,sy+T*.05,T*.22,T*.07,0,0,7);ctx.fill();drawPetTo(ctx,ACT.pet,sx,sy,T*.9,now+PETS.ph*.1)}
 // ---------- tick, map, migration ----------
-function mendTick(dt){if(!running)return;wsFwTick(dt);petTick(dt);npcTick(dt);villTick(dt);if(P.fount>0)P.fount-=dt;wsBuildTick(dt);
+function mendTick(dt){if(!running)return;if(ACT.mw&&ACT.mw.ws3&&ACT.mw.ws3.l===LAYER&&obj[ACT.mw.ws3.i]!==84)ACT.mw.ws3=null;wsFwTick(dt);petTick(dt);npcTick(dt);villTick(dt);if(P.fount>0)P.fount-=dt;wsBuildTick(dt);
  MENDT-=dt;if(MENDT>0)return;MENDT=1;
  {const e=$('lgMend');if(e)e.style.display=(ACT.mw&&ACT.mw.st<5)?'':'none'}
  if(LAYER!==0){if((ACT.b1||CREAT())&&!ACT.mw&&!ACT.mwtip){ACT.mwtip=1;toast('Something on the surface is waiting to be mended. Head up to find it.')}return}
@@ -4888,7 +4908,7 @@ function renderMend(){const m=ACT.mw;$('mdT').textContent=WSN;
  const s=WSST[m.st],P2=wsPlan()[m.st],fr=mendFrac();let nc=0;while(nc<P2.length&&P2[nc][1]==='c')nc++;const built=Math.max(0,(m.bi-nc)/(P2.length-nc)),stores=mendStores();
  const rows=Object.entries(s.c).map(([k,v])=>{const g=Math.min(v,m.got[k]||0),pc=g/v,inv=INV[k]||0,st=stores.reduce((a,b)=>a+(b.store[k]||0),0);
   return `<div class="mdrow"><span class="mdn">${NAMES[k]||k}</span><span class="mdbar"><i style="width:${(pc*100).toFixed(1)}%"></i></span><span class="mdv">${g.toLocaleString()} / ${v.toLocaleString()}</span><span class="mdh">${g>=v?'✓ delivered':'have '+(CREAT()?'∞':(inv+st).toLocaleString())}</span></div>`}).join('');
- const reward=['Waystone to camp · Mira the trader','Brann reinforces tools','Daily jobs · Mender marks shop','+1 heart · lit road','Fountain · villagers · crystal trade · Mender look'][m.st];
+ const reward=['Waystone to camp · Mira the trader','Brann reinforces tools','Jobs · Mender marks shop','+1 heart · lit road · your own Waystone','Fountain · villagers · crystal trade · Mender look'][m.st];
  $('mdS').innerHTML=`<div class="wscards">${cards}</div><p class="mdsub"><b>${s.n}.</b> ${s.d}</p><div class="wsbuild"><span>Built</span><span class="mdbar big2"><i style="width:${(built*100).toFixed(1)}%"></i></span><span>${Math.round(built*100)}%</span></div>${rows}<p class="mdtip"><b>Unlocks:</b> ${reward}.<br>Builders put up a piece for every load you bring. Any crate, depot or vault you build inside the clearing feeds the site on its own, so a cart line or belts can do the hauling.</p>`;
  const ready=mendDone()&&m.bi>=P2.length;
  $('mdB').innerHTML=(ready?`<button class="big" id="mdBuild">Open the ${s.n}!</button>`:'<button class="big" id="mdGive">Deliver</button>')+'<button class="big alt" id="mdClose">Close</button>';
@@ -4977,7 +4997,7 @@ function placeTrader(){const m=ACT.mw;if(!m||m.st<1||m.tr)return;for(const [dx,d
 function lookSection(){const k=ACT.skin&&skinOwned(ACT.skin)?ACT.skin:'wander',n=SKO.filter(skinOwned).length;return `<div class="looksec"><span>Look: <b>${SKINS[k].n}</b> <i>(${n}/${SKO.length})</i></span><button class="big alt" onclick="openWard()">Wardrobe</button></div>`}
 
 // ---- app version + update check ----
-const APPV=24;var SWREG=null,UPDPEND=false;
+const APPV=25;var SWREG=null,UPDPEND=false;
 $('bUpd').onclick=async()=>{const t=$('appvT');if(!SWREG){t.textContent='Mend v'+APPV+' · updates only in the installed app';return}
  t.textContent='Mend v'+APPV+' · checking…';try{await SWREG.update();const r=await fetch('index.html',{cache:'no-store'});const tx=await r.text();const m=tx.match(/const APPV=(\d+)/);const v=m?+m[1]:APPV;
   if(v>APPV){t.textContent='Updating to v'+v+'…';try{await SWREG.update()}catch(e){}setTimeout(()=>location.reload(),600)}else t.textContent='Mend v'+APPV+' · up to date'}catch(e){t.textContent='Mend v'+APPV+' · offline, try again later'}};
