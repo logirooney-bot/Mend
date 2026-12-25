@@ -22,6 +22,7 @@ canvas,img{-webkit-user-drag:none;user-drag:none}
 .rfpips{display:flex;gap:3px;margin-top:3px}.rfpips i{width:12px;height:5px;background:#2e2836;border-radius:1px}.rfpips i.on{background:#ffb547}.jdone{opacity:.55}.mkc{color:#ffd27a}
 @media (max-width:520px){.wscard{font-size:9px;padding:4px 1px}.wscard .wsi{font-size:15px}}
 .wscard span:last-child{overflow-wrap:anywhere;min-width:0}
+.wscards.pj3{grid-template-columns:repeat(3,1fr)}.mdmul{font-size:12px;color:#ffb547;margin:-4px 0 8px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e0c10">
@@ -246,7 +247,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
  <div class="row" style="margin-top:8px"><button class="big alt" id="bArt">World art: Enhanced</button><button class="big alt" id="bWea">Weather: On</button><button class="big alt" id="bFps">FPS counter: Off</button><button class="big alt" id="bAuto">Auto tool: On</button></div>
  <div class="row hidden" id="csRow" style="margin-top:8px"></div>
  <div class="row" style="margin-top:8px"><button class="big alt" id="bBak">Back up saves</button><button class="big alt" id="bRes">Restore saves</button><input type="file" id="resFile" accept=".json,application/json" hidden></div>
- <div class="appv"><span id="appvT">Mend v25</span><button class="big alt" id="bUpd">Check for update</button></div>
+ <div class="appv"><span id="appvT">Mend v26</span><button class="big alt" id="bUpd">Check for update</button></div>
  <details class="how"><summary>How to play</summary>
  <dl class="ctl">
   <dt>Move</dt><dd>WASD or arrows · on touch, the stick at bottom left</dd>
@@ -349,7 +350,7 @@ body.touch #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top));font-si
 <div class="ov hidden" id="mapov"><div class="panel" style="width:auto">
  <div class="row"><h2 style="margin:0">Map</h2><button class="big alt cls" style="margin-left:auto">Close</button></div>
  <canvas id="bigmap" width="512" height="512" style="margin-top:10px"></canvas>
- <div id="mapleg"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb547"></i>Camp</span><span><i style="background:#ff3b5c"></i>Queen's lair</span><span><i style="background:#e6c050"></i>Depot</span><span><i style="background:#7ff0ff"></i>Beacon</span><span><i style="background:#b49cff"></i>Ruin</span><span><i style="background:#d65ac8"></i>Nest</span><span><i style="background:#7ff0ff"></i>Crystal chamber</span><span><i style="background:#4a2263"></i>Gloam veil</span><span><i style="background:#ffd66e"></i>Last city lamps</span><span><i style="background:#6ee6ff"></i>Last city repairs</span><span id="lgMend" style="display:none"><i style="background:#5aff6e"></i>Old Waystation</span></div>
+ <div id="mapleg"><span><i style="background:#fff"></i>You</span><span><i style="background:#ffb547"></i>Camp</span><span><i style="background:#ff3b5c"></i>Queen's lair</span><span><i style="background:#e6c050"></i>Depot</span><span><i style="background:#7ff0ff"></i>Beacon</span><span><i style="background:#b49cff"></i>Ruin</span><span><i style="background:#d65ac8"></i>Nest</span><span><i style="background:#7ff0ff"></i>Crystal chamber</span><span><i style="background:#4a2263"></i>Gloam veil</span><span><i style="background:#ffd66e"></i>Last city lamps</span><span><i style="background:#6ee6ff"></i>Last city repairs</span><span id="lgMend" style="display:none"><i style="background:#5aff6e"></i>Mending projects</span></div>
 </div></div>
 <style>
 #altGrid{display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center;margin:14px 0;padding:16px;background:#2a1c30;border:2px solid #4b2a6b}
@@ -859,7 +860,7 @@ const MS={z1:'Reach The Shallows',z2:'Reach the Stone Halls',z3:'Reach The Deep'
 const points=()=>Object.keys(ms).length+(ACT.bp||0)+(ACT.wsp||0)-skSpent();
 function milestone(k){if(ms[k]||!MS[k])return;ms[k]=1;sfx('ms');toast('Skill point earned: '+MS[k],true);drawBadge();if(!$('skills').classList.contains('hidden'))drawSkills()}
 function drawBadge(){const p=points(),b=$('pts');b.textContent=p;b.classList.toggle('hidden',p<=0)}
-const lightR=()=>P.dark>0?3:Math.max(2,Math.round((P.light+offLight()+2*(S.e1||0)+(S.e8?3:0)+(P.mhelm?3:0)+bfAdd('light')-Math.floor(P.drain||0))*(P.swim&&!P.dive?.62:1))),maxHP=()=>{const b0=P.max+3*(S.f1||0)+(ACT.mw&&ACT.mw.st>=4?3:0);return b0+(bfHas('hp')?Math.max(1,Math.round(b0*.1)):0)},mhp=()=>S.g6?20:10;
+const lightR=()=>P.dark>0?3:Math.max(2,Math.round((P.light+(pjDone('harbor')?2:0)+offLight()+2*(S.e1||0)+(S.e8?3:0)+(P.mhelm?3:0)+bfAdd('light')-Math.floor(P.drain||0))*(P.swim&&!P.dive?.62:1))),maxHP=()=>{const b0=P.max+3*(S.f1||0)+(ACT.mw&&ACT.mw.st>=4?3:0)+(exOn('vigor')?3:0);return b0+(bfHas('hp')?Math.max(1,Math.round(b0*.1)):0)},mhp=()=>S.g6?20:10;
 const pickPower=()=>[0,1,1.7,2.6,3.6][P.pick]*(1+.2*(S.g1||0));
 const swordDmg=()=>bfDmg(P.sword+(S.f2?1:0)),dmg=()=>ARROWD||(held()==='sword'&&P.sword>0?swordDmg():1);
 const beltSpd=()=>1.6*(S.g2?2:1)*(S.g5?1.5:1),machRate=()=>S.g5?1.5:1;
@@ -915,7 +916,7 @@ function toolTex2(k){const t=k==='axe'?P.axe:P.shov,key=k+t;if(!toolCache[key])t
 function slotTool(k){if(HOT.includes(k))return;const j=HOT.findIndex(x=>!x);if(j>=0)HOT[j]=k;else toast('Open Items (I) to put it on your hotbar')}
 // armor
 const ARMN=['','Copper','Iron','Lumite'],ARMP={h:'helmet',c:'chestplate',b:'boots'};
-const armorDef=()=>{const a=P.arm||{};return(a.h||0)+(a.c?a.c+1:0)+(a.b||0)+(PB().iron>0?4:0)};
+const armorDef=()=>{const a=P.arm||{};return(a.h||0)+(a.c?a.c+1:0)+(a.b||0)+(PB().iron>0?4:0)+(ACT.arf||0)};
 const gearLine=()=>`${[P.boots?'Strider boots':'',P.compass?'Compass':'',P.mhelm?'Mining helmet':''].filter(Boolean).map(x=>x+' · ').join('')}${[P.pick?lbl('pick'):'',P.axe?lbl('axe'):'',P.shovel?lbl('shovel'):'',P.sword?lbl('sword')+` (damage ${swordDmg()})`:'',P.bow?lbl('bow')+` (damage ${bowDmg()})`:''].filter(Boolean).join(' · ')||'No tools yet'} · Armor ${armorDef()} (${armorDef()*4}% less damage) · Light ${lightR()} · Max health ${maxHP()}`;
 {const C={1:{h:{copperbar:5},c:{copperbar:8},b:{copperbar:4}},2:{h:{ironplate:4},c:{ironplate:7},b:{ironplate:3}},3:{h:{lumitebar:3,gear:1},c:{lumitebar:5,gear:2},b:{lumitebar:2,gear:1}}};
  for(const s of ['h','c','b'])for(const t of [1,2,3])RECIPES.push({g:'Armor',n:`${ARMN[t]} ${ARMP[s]}`,d:`+${s==='c'?t+1:t} defense`,cost:C[t][s],show:()=>(P.arm?P.arm[s]||0:0)===t-1&&(t<3||!!ACT.b1),run:()=>{P.arm[s]=t;sfx('place')}})}
@@ -1015,7 +1016,7 @@ function updQuarry(i,m,dt){const per=m.t===5?5:8,cap=m.t===5?50:30,ore=WT[wall[i
  if(m.out>0){const x=i%W,y=i/W|0;for(let d=0;d<4;d++){const n=M.get((y+DIRS[d][1])*W+x+DIRS[d][0]);if(n&&(n.t===14||isStore(n.t)||(n.t===1&&!quarryFacing(n,(y+DIRS[d][1])*W+x+DIRS[d][0],i)))&&accept(n,ore)){m.out--;break}}}}
 // garden
 const PLANTS={sapling:{n:'Sapling',dur:180,give:()=>({wood:8,sapling:1})},glowcap:{n:'Glowcap',dur:216,give:()=>({glowcap:3})},sprout:{n:'Crystal sprout',dur:360,give:()=>Object.assign({crystal:3},Math.random()<.35?{sprout:1}:{}),need:()=>!!ACT.u_splitter}};
-function updGarden(m,dt){if(m.plant&&m.plant.t<m.plant.dur)m.plant.t+=dt*(S.v3?2:1)}
+function updGarden(m,dt){if(m.plant&&m.plant.t<m.plant.dur)m.plant.t+=dt*(S.v3?2:1)*(m.plant.k==='sprout'&&pjDone('obs',0)?1.5:1)}
 const soilOk=f=>f===F.GRASS||f===F.SILT||f===F.SHORE||f===F.SAND||f===F.CAVE;
 // chests
 const STORABLE=()=>[...SHOW_ORDER.find(g=>g[0]==='Resources')[1],...SHOW_ORDER.find(g=>g[0]==='Bars and parts')[1]];
@@ -1294,7 +1295,7 @@ const row=(a,b)=>`<div class="mrow"><span>${a}</span><b>${b}</b></div>`;
 const btn=(a,l,dis,alt)=>`<button class="big ${alt?'alt':''}" data-a="${a}" ${dis?'disabled':''}>${l}</button>`;
 function outDesc(i,m){const x=i%W+DIRS[m.d][0],y=((i/W)|0)+DIRS[m.d][1];const t=(x>=0&&y>=0&&x<W&&y<H)?machT[y*W+x]:0;const nb=[0,1,2,3].filter(d=>d!==m.d).map(d=>{const nx=i%W+DIRS[d][0],ny=((i/W)|0)+DIRS[d][1];return nx>=0&&ny>=0&&nx<W&&ny<H?machT[ny*W+nx]:0}).filter(t=>t&&t!==1&&t!==6&&t!==13);return ARROW[m.d]+' '+(t===1?'into a conveyor':t===3?'into a smelter':t===11?'into a press (iron bars or plates only)':isStore(t)?'into a '+MN[t].toLowerCase():t?'into a '+MN[t].toLowerCase():nb.length?'into the '+[...new Set(nb)].map(t=>MN[t].toLowerCase()).join(' and ')+' next to it':'nothing there yet; output waits inside')}
 function tryOpenMach(x,y){if(!running||paused)return false;const wx=(x+camX)/T,wy=(y+camY)/T,tx=Math.floor(wx),ty=Math.floor(wy);if(tx<0||ty<0||tx>=W||ty>=H)return false;
- if(EN.some(e=>Math.hypot(e.x-wx,e.y-wy)<.9))return false;const i=ty*W+tx;if(VILL.length&&LAYER===0){const vk=villAt(tx+.5,ty+.5);if(vk>=0){const v=VILL[vk];if(Math.hypot(P.x-v.x,P.y-v.y)>3){toast('Move closer to talk');return true}openVillager(v,vk);return true}}if(obj[i]>=79&&obj[i]<=90&&ACT.mw){const o=obj[i];if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(o===81)openTrader('shop');else if(o===79)openMend();else if(o===82||o===88||o===90)openSmith();else if(o===83||o===86)openBoard();else if(o===84)openWaystone(i);else if(o===85)useFountain();else if(o===87)toast('From the lookout you can see the lamps all the way to the meadow.');else if(o===89)toast('The hearth is warm. It smells like bread.');else if(o===80)toast('The beacon burns bright.');return true}if(obj[i]>=65&&obj[i]<69&&!['pick','axe','shovel'].includes(held())){if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(newTap(i))return true}if(obj[i]===7){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openFocus();return true}
+ if(EN.some(e=>Math.hypot(e.x-wx,e.y-wy)<.9))return false;const i=ty*W+tx;if(VILL.length&&LAYER===0){const vk=villAt(tx+.5,ty+.5);if(vk>=0){const v=VILL[vk];if(Math.hypot(P.x-v.x,P.y-v.y)>3){toast('Move closer to talk');return true}openVillager(v,vk);return true}}if(obj[i]>=96&&obj[i]<=114){if(!inReach(tx,ty)){toast('Move closer to use that');return true}pjTap(obj[i],i);return true}if(obj[i]===79){const pid=PJIDS.find(id=>ACT.pj&&ACT.pj[id]&&ACT.pj[id].board===i);if(pid){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openProject(pid);return true}}if(obj[i]>=79&&obj[i]<=90&&ACT.mw){const o=obj[i];if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(o===81)openTrader('shop');else if(o===79)openMend();else if(o===82||o===88||o===90)openSmith();else if(o===83||o===86)openBoard();else if(o===84)openWaystone(i);else if(o===85)useFountain();else if(o===87)toast('From the lookout you can see the lamps all the way to the meadow.');else if(o===89)toast('The hearth is warm. It smells like bread.');else if(o===80)toast('The beacon burns bright.');return true}if(obj[i]>=65&&obj[i]<69&&!['pick','axe','shovel'].includes(held())){if(!inReach(tx,ty)){toast('Move closer to use that');return true}if(newTap(i))return true}if(obj[i]===7){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openFocus();return true}
  if(obj[i]===5){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openAltar();return true}if(obj[i]===19){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openBed(i);return true}if(obj[i]===9){if(!inReach(tx,ty)){toast('Move closer to use that');return true}openBenchP(i);return true}if(obj[i]===11||obj[i]===14||obj[i]===17||obj[i]===18){if(!inReach(tx,ty)){toast('Move closer to use that');return true}obj[i]===11?openChest(i):obj[i]===14?usePump(i):obj[i]===17?openGate():useStair();return true}if((obj[i]>=20&&obj[i]<=34&&obj[i]!==28)||obj[i]===37||obj[i]===40||obj[i]===42||obj[i]===43||obj[i]===44||obj[i]===49||(obj[i]>=50&&obj[i]<=64&&obj[i]!==60&&obj[i]!==61)){if(!inReach(tx,ty)){toast('Move closer to use that');return true}cityTap(i);return true}if(!machT[i])return false;
  if(!inReach(tx,ty)){toast('Move closer to use that');return true}openMach(i);return true}
 function openMach(i){closePanels();machOpen=i;machSig='';act=null;$('mach').classList.remove('hidden');const m=M.get(i);
@@ -1421,7 +1422,7 @@ function update(dt){
  const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
  if(il>.1){P.fx=ix;P.fy=iy}
  const wet=floor[Math.floor(P.y)*W+Math.floor(P.x)]===F.WATER&&!S.e2&&!P.boots;
- let spd=4.6*(P.fount>0?1.12:1)*(S.v10&&outdoor[Math.floor(P.y)*W+Math.floor(P.x)]?1.1:1)*(S.e2?1.2:1)*(wet?.48:1)*(P.slow>0?.5:1)*(P.block?.55:1)*(P.onRot&&!P.boots?.72:1)*(S.h4?1.15:1)*(P.cape?1.1:1)*(P.boots?1.12:1)*(bfHas('speed')?1.1:1)*(P.swim?(P.dive?.82:.62)*(hasCharm('wyrm')?1.5:1):1);P.slow=Math.max(0,(P.slow||0)-dt);P.drain=Math.max(0,(P.drain||0)-dt*.8);
+ let spd=4.6*(P.fount>0?1.12:1)*(exOn('haste')?1.15:1)*(S.v10&&outdoor[Math.floor(P.y)*W+Math.floor(P.x)]?1.1:1)*(S.e2?1.2:1)*(wet?.48:1)*(P.slow>0?.5:1)*(P.block?.55:1)*(P.onRot&&!P.boots?.72:1)*(S.h4?1.15:1)*(P.cape?1.1:1)*(P.boots?1.12:1)*(bfHas('speed')?1.1:1)*(P.swim?(P.dive?.82:.62)*(hasCharm('wyrm')?1.5:1):1);P.slow=Math.max(0,(P.slow||0)-dt);P.drain=Math.max(0,(P.drain||0)-dt*.8);
  const wantSprint=(keys.ShiftLeft||keys.ShiftRight||sprintTog)&&il>.1&&P.dash<=0;
  if(P.sprLock&&(P.st??100)>=25)P.sprLock=0;
  P.sprinting=wantSprint&&!P.sprLock&&(P.st??100)>0;
@@ -3260,7 +3261,7 @@ function drawAltar(){
  $('altReset').onclick=()=>{PZ=pzNew();drawAltar()}}
 const BOSSMUL={q:1,c:1.5,w:1.9,d:2.1,r:3.2};
 const bossNow=()=>B&&B.hp>0?'q':C2&&C2.hp>0?'c':C3&&C3.hp>0?'w':C4&&C4.hp>0?'d':C5&&C5.hp>0?'r':null;
-function hurtPlayer(n,fx,fy){if(CREAT()||P.inv>0||P.dash>0)return false;{const bk=bossNow();if(bk&&BOSSMUL[bk]>1)n=Math.max(1,Math.round(n*BOSSMUL[bk]))}if(sealBlock())return false;if(shieldBlock(fx,fy,n))return false;n=Math.max(1,n-(S.f6?1:0));{const red=armorDef()*.04;if(red>0){const a=n*(1-red);n=Math.floor(a)+(Math.random()<a%1?1:0);if(n<=0){P.inv=.5;pop(P.x,P.y,'blocked','#c9ced6');sfx('clink',P.x,P.y);return false}}}P.hp-=n;if(P.recall>0){P.recall=0;toast('The recall broke when you were hit')}sfx('hurt');hurtFlash=.35;pop(P.x,P.y,'-'+n,'#ff6a5a');P.inv=1;P.lastHit=0;
+function hurtPlayer(n,fx,fy){if(CREAT()||P.inv>0||P.dash>0)return false;{const bk=bossNow();if(bk&&BOSSMUL[bk]>1)n=Math.max(1,Math.round(n*BOSSMUL[bk]))}if(exOn('ward'))n=Math.max(1,Math.round(n*.8));if(sealBlock())return false;if(shieldBlock(fx,fy,n))return false;n=Math.max(1,n-(S.f6?1:0));{const red=armorDef()*.04;if(red>0){const a=n*(1-red);n=Math.floor(a)+(Math.random()<a%1?1:0);if(n<=0){P.inv=.5;pop(P.x,P.y,'blocked','#c9ced6');sfx('clink',P.x,P.y);return false}}}P.hp-=n;if(P.recall>0){P.recall=0;toast('The recall broke when you were hit')}sfx('hurt');hurtFlash=.35;pop(P.x,P.y,'-'+n,'#ff6a5a');P.inv=1;P.lastHit=0;
  if(fx!==undefined){const l=Math.hypot(P.x-fx,P.y-fy)||1;move(P,(P.x-fx)/l*.7,(P.y-fy)/l*.7,.3)}burst(P.x,P.y,'#e0503a',6);shake=Math.max(shake,.12);if(P.hp<=0)P.dying=1;return true}
 function broodN(n,lvl){for(let k=0;k<n;k++){const a=k/n*6.28+Math.random()*.4,x=B.x+Math.cos(a)*1.7,y=B.y+Math.sin(a)*1.7;if(!hit(x,y,.3)){const hp=4+lvl*3;EN.push(mkSlime(x,y,Math.min(3,lvl+1),'basic',{hp,max:hp,dmg:1+lvl,kx:Math.cos(a)*5,ky:Math.sin(a)*5,boss:1}))}}burst(B.x,B.y,'#3fc4b0',16)}
 function hitBoss(a){const x=B.exposed?2:1;sfx('hit',B.x,B.y);pop(B.x,B.y-.6,Math.round(a*x*(S.f8?1.25:1)),x>1?'#ffd27a':'#e8b8ff');B.hp-=a*x*(S.f8?1.25:1);B.hurt=.15;burst(B.x,B.y-.3,x>1?'#ffd27a':'#c45ad6',x>1?8:5);
@@ -3453,7 +3454,7 @@ function render(now){
    ctx.fillStyle=K.sk;ctx.fillRect(sx-u*.19,sy-u*.38,u*.38,u*.32);
    ctx.fillStyle=K.ha;ctx.fillRect(sx-u*.21,sy-u*.41,u*.42,u*.11);if(P.crown){ctx.fillStyle='#ffd060';ctx.beginPath();ctx.moveTo(sx-u*.2,sy-u*.42);ctx.lineTo(sx-u*.2,sy-u*.6);ctx.lineTo(sx-u*.1,sy-u*.5);ctx.lineTo(sx,sy-u*.64);ctx.lineTo(sx+u*.1,sy-u*.5);ctx.lineTo(sx+u*.2,sy-u*.6);ctx.lineTo(sx+u*.2,sy-u*.42);ctx.fill();ctx.fillStyle='#8ab4e0';ctx.fillRect(sx-u*.03,sy-u*.52,u*.06,u*.06)}
    ctx.fillStyle='#14101a';const fx=P.fx*u*.05,fy=P.fy*u*.03;ctx.fillRect(sx-u*.1+fx,sy-u*.24+fy,u*.07,u*.08);ctx.fillRect(sx+u*.04+fx,sy-u*.24+fy,u*.07,u*.08)}}}
- drawBigObjs(now,1);try{drawWsWorld(now);drawPet(now)}catch(e){console.error(e)}try{drawRoofs(now)}catch(e){console.error(e)}try{drawNpcBubble()}catch(e){}drawCanopies(now);drawAimBox(now);if(mine.i>=0)drawMineRing();
+ drawBigObjs(now,1);try{drawWsWorld(now);drawPjWorld(now);drawPet(now)}catch(e){console.error(e)}try{drawRoofs(now)}catch(e){console.error(e)}try{drawNpcBubble()}catch(e){}drawCanopies(now);drawAimBox(now);if(mine.i>=0)drawMineRing();
  {const pf=floor[Math.floor(P.y)*W+Math.floor(P.x)];if(isWater(pf)&&!FLY){const sx=P.x*T-camX,sy=P.y*T-camY,u=T*1.1,deep=pf===F.DWATER,wy=sy+(deep?-u*.06:u*.14);ctx.fillStyle=deep?'rgba(16,52,84,.88)':'rgba(47,111,159,.6)';ctx.fillRect(sx-u*.3,wy,u*.6,deep?u*.4:u*.16);ctx.strokeStyle='rgba(220,245,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(sx,wy,u*.34+Math.sin(now*4)*2,u*.1,0,0,7);ctx.stroke();
   if(deep&&P.dive){ctx.fillStyle='rgba(160,220,255,.22)';ctx.beginPath();ctx.arc(sx,sy-u*.22,u*.25,0,7);ctx.fill();ctx.strokeStyle='#c9a24a';ctx.lineWidth=3;ctx.stroke()}}}
  for(const p of PT){if(p.bub){ctx.strokeStyle=p.col;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x*T-camX,p.y*T-camY,p.r||3,0,7);ctx.stroke()}else if(ART){ctx.globalAlpha=Math.max(0,Math.min(1,p.life*3));ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x*T-camX,p.y*T-camY,Math.max(1.5,T*.075*Math.min(1,.4+p.life*2)),0,7);ctx.fill();ctx.globalAlpha=1}else{ctx.fillStyle=p.col;ctx.fillRect(p.x*T-camX-2,p.y*T-camY-2,4,4)}}
@@ -3483,6 +3484,7 @@ function render(now){
   else if(machT[i]===3&&M.get(i).cur){ctx.fillStyle='rgba(255,150,50,.18)';ctx.fillRect(sx,sy,T,T)}
   if(S.e3&&(wall[i]===7||wall[i]===8||wall[i]===14)&&Math.hypot(x+.5-P.x,y+.5-P.y)<13&&lightAt(x,y)<7){const p=Math.max(0,Math.sin(now*3+i*1.7));if(p>.3){ctx.fillStyle=wall[i]===8?`rgba(120,240,255,${p*.8})`:`rgba(255,230,200,${p*.7})`;const c=T*.12;ctx.fillRect(sx+T/2-c/2,sy+T/2-c*2,c,c*4);ctx.fillRect(sx+T/2-c*2,sy+T/2-c/2,c*4,c)}}}}
  for(const sh of SHOTS){ctx.strokeStyle=`rgba(255,210,122,${sh.t/.12})`;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sh.x1*T-camX,sh.y1*T-camY);ctx.lineTo(sh.x2*T-camX,sh.y2*T-camY);ctx.stroke()}
+ try{drawPjGlows(now)}catch(e){}
  ctx.globalCompositeOperation='source-over';
  drawBossFx();drawColFx();ctx.globalCompositeOperation='lighter';drawStairGlow(now);drawWardenFx(now);drawHollowFX(now);drawRotFx(now);drawBowFx(now);drawItemFx(now);drawHS(now);drawSkyFx(now);drawCityFX(now,Math.min(.05,now-(render.lt||now)));render.lt=now;drawWisps(now);drawJellies(now);artAmbient(now,Math.min(.05,now-(render.at||now)));render.at=now;drawAmbient(now);ctx.globalCompositeOperation='source-over';
  ctx.textAlign='center';ctx.textBaseline='middle';for(const p of POPS){ctx.globalAlpha=Math.min(1,p.t*2);ctx.font=`700 ${Math.round(T*.42)}px 'Pixelify Sans',system-ui`;ctx.fillStyle='#000';ctx.fillText(p.txt,p.x*T-camX+1,p.y*T-camY+2);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x*T-camX,p.y*T-camY)}ctx.globalAlpha=1;
@@ -3589,7 +3591,7 @@ function fishPress(){const wx=(mouse.x+camX)/T,wy=(mouse.y+camY)/T;
  if(!fishSpot(wx,wy)){toast(regMap[Math.floor(P.y)*W+Math.floor(P.x)]===6?'Cast into water, or down into the clouds off an island edge':'Cast your line into water');return}
  FSH={x:wx,y:wy,st:'wait',t:((P.rod>=2?1.5:2.2)+Math.random()*(P.rod>=2?2.5:3.5))*(S.v2?.5:1)};sfx('swing');burst(wx,wy,'#bfe8ff',5);if(!ACT.fishTip){ACT.fishTip=1;toast('Wait for the bobber to dip, then tap fast to hook the fish')}else if(floor[Math.floor(wy)*W+Math.floor(wx)]===F.SKYV&&!ACT.koiTip){ACT.koiTip=1;toast('Sky koi swim in the clouds below the islands. Cast down and wait')}}
 // ---- the main tick ----
-function itemTick(dt){hsTick(dt,performance.now()/1000);try{roofTick(dt)}catch(e){console.error(e)}try{mendTick(dt)}catch(e){console.error(e)}skTick(dt);sorterTick(dt);oldTrackTick(dt);cityFixTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
+function itemTick(dt){hsTick(dt,performance.now()/1000);try{roofTick(dt)}catch(e){console.error(e)}try{mendTick(dt)}catch(e){console.error(e)}try{pjTick(dt)}catch(e){console.error(e)}skTick(dt);sorterTick(dt);oldTrackTick(dt);cityFixTick(dt);if(P.spin>0)P.spin=Math.max(0,P.spin-dt);{const o=offAct()||'',q=(ACT.off||'')+'|'+o;if(q!==window._offSig){window._offSig=q;updOff()}}ITM.useCd-=dt;ITM.healCd-=dt;ITM.sealT-=dt;
  if(P.food&&P.food.t>0&&!BOSSON()){P.food.t-=dt;if(P.food.t<=0){toast(FOODS[P.food.k].n+' wore off');P.food=null}}
  const pb=PB();for(const k in pb){if(pb[k]>0){pb[k]-=dt;if(pb[k]<=0){delete pb[k];toast((POTS['p_'+k]||{n:'Potion'}).n+' wore off')}}}
  const h=held(),pressed=act==='mine'&&mouse.on&&running&&!paused&&!DESC,edge=(pressed&&!ITM.prev)||(ITM.tap&&running&&!paused&&!DESC);ITM.prev=pressed;ITM.tap=false;
@@ -3616,7 +3618,7 @@ function itemTick(dt){hsTick(dt,performance.now()/1000);try{roofTick(dt)}catch(e
  // ground spear
  if(SPG&&!SPG.fly){if(SPG.l!==LAYER||Math.hypot(SPG.x-P.x,SPG.y-P.y)>40){SPG=null;toast('Your spear flew back to your hand')}else if(Math.hypot(SPG.x-P.x,SPG.y-P.y)<1.1){SPG=null;sfx('pick')}}
  // charms
- ITM.ck-=dt;if(ITM.ck<=0){ITM.ck=1;const seen2=ACT.chs||(ACT.chs={});for(const c in CHARMS)if(CHARMS[c].ok()&&!seen2[c]){seen2[c]=1;toast('New charm: '+CHARMS[c].n+'! Wear up to 2 charms from Items (I)',true);P.charms=P.charms||[];if(P.charms.length<2&&!P.charms.includes(c))P.charms.push(c);break}}
+ ITM.ck-=dt;if(ITM.ck<=0){ITM.ck=1;const seen2=ACT.chs||(ACT.chs={});for(const c in CHARMS)if(CHARMS[c].ok()&&!seen2[c]){seen2[c]=1;toast('New charm: '+CHARMS[c].n+'! Wear up to '+chSlots()+' charms from Items (I)',true);P.charms=P.charms||[];if(P.charms.length<chSlots()&&!P.charms.includes(c))P.charms.push(c);break}}
  if(hasCharm('col')&&P.dash>0){P.dashHit=P.dashHit||[];for(const e of [...EN])if(!P.dashHit.includes(e)&&Math.hypot(e.x-P.x,e.y-P.y)<1){P.dashHit.push(e);hitEnemy(e,4+Math.round(Math.max(P.sword||1,1)/2),true);const l=Math.hypot(e.x-P.x,e.y-P.y)||1;e.kx=(e.kx||0)+(e.x-P.x)/l*9;e.ky=(e.ky||0)+(e.y-P.y)/l*9;e.stun=Math.max(e.stun||0,.6);burst(e.x,e.y,'#7ff0ff',8)}}else P.dashHit=null}
 function land(t){const fx=Math.floor(t.x),fy=Math.floor(t.y),i=fy*W+fx;
  if(t.k==='storch'){let j=i;const badF=f=>isWater(f)||f===F.SKYV||f===F.ABYSS;if(wall[j]||obj[j]||machT[j]||badF(floor[j])){j=-1;for(const [a,b] of [[0,0],[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const q=(fy+b)*W+fx+a;if(!wall[q]&&!obj[q]&&!machT[q]&&!badF(floor[q])){j=q;break}}}
@@ -3735,7 +3737,7 @@ function toolTexNew(k){const t=k==='spear'?P.spear||1:k==='rod'?P.rod||1:P.shiel
   else if(k==='rod'){g.strokeStyle='#14101a';g.lineWidth=3;g.beginPath();g.moveTo(2,15);g.lineTo(13,2);g.stroke();g.strokeStyle=t>=2?'#e6c050':'#8a5c34';g.lineWidth=1.5;g.stroke();g.strokeStyle='#e8e8f0';g.lineWidth=1;g.beginPath();g.moveTo(13,2);g.lineTo(14,11);g.stroke();g.fillStyle='#ff5a5a';g.fillRect(13,10,3,3)}
   else{const C=[0,['#8a5c34','#b08a5a'],['#9aa0a8','#e8e2d6'],['#6e5634','#c9a24a'],['#a03a4a','#ff6a80']][t];g.fillStyle='#14101a';g.fillRect(3,1,10,14);g.fillStyle=C[0];g.fillRect(4,2,8,12);g.fillStyle=C[1];g.fillRect(4,2,8,2);g.fillRect(7,4,2,9);g.fillRect(5,7,6,2)}});return toolCache[key]}
 // ---- drawing the new objects ----
-function drawNewObj(o,i,sx,sy,now){if(o>=79&&o<=95&&o!==81){drawWsObj(o,i,sx,sy,now);return}if(o===81){drawTraderObj(i,sx,sy,now);return}if(o===77||o===78){doorDraw(o,i,sx,sy,now);return}const u=T,cx=sx+u/2,cy=sy+u/2;const sh=()=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*.88,u*.4,u*.12,0,0,7);ctx.fill()};
+function drawNewObj(o,i,sx,sy,now){if(o>=96&&o<=114){drawPjObj(o,i,sx,sy,now);return}if(o>=79&&o<=95&&o!==81){drawWsObj(o,i,sx,sy,now);return}if(o===81){drawTraderObj(i,sx,sy,now);return}if(o===77||o===78){doorDraw(o,i,sx,sy,now);return}const u=T,cx=sx+u/2,cy=sy+u/2;const sh=()=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*.88,u*.4,u*.12,0,0,7);ctx.fill()};
  if(o===76){drawHeartTree(i,sx,sy,now);return}
  if(o===75){const c=['#ff7ab0','#ffe060','#b8a0ff','#ffffff','#ff9a5a'];for(let k=0;k<3;k++){const fx=sx+T*(.2+hash2(i,k,1)*.6),fy=sy+T*(.25+hash2(k,i,2)*.55),sw=Math.sin(now*1.6+i+k)*T*.03;ctx.strokeStyle='#3f7a2c';ctx.lineWidth=Math.max(1,T*.05);ctx.beginPath();ctx.moveTo(fx,fy+T*.14);ctx.lineTo(fx+sw,fy);ctx.stroke();ctx.fillStyle=c[(i+k*3)%5];ctx.beginPath();ctx.arc(fx+sw,fy,T*.07,0,7);ctx.fill();ctx.fillStyle='#ffe9a0';ctx.fillRect(fx+sw-1,fy-1,2,2)}return}
  if(o===74){ctx.fillStyle='#14101a';ctx.fillRect(sx+u*.04,sy+u*.14,u*.92,u*.72);ctx.fillStyle='#a03a3a';ctx.fillRect(sx+u*.08,sy+u*.18,u*.84,u*.64);ctx.fillStyle='#e0b050';ctx.fillRect(sx+u*.24,sy+u*.36,u*.52,u*.28);ctx.fillStyle='#a03a3a';ctx.fillRect(sx+u*.34,sy+u*.44,u*.32,u*.12);return}
@@ -3779,7 +3781,7 @@ const _drawInv=drawInv;drawInv=function(){_drawInv();const g=$('invGrid');if(!g)
  else h+=`<div class="charms" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-bottom:10px">${own.map(k=>{const c=CHARMS[k],on=P.charms.includes(k);return`<button class="charm" data-c="${k}" style="text-align:left;padding:8px 10px;border-radius:8px;border:2px solid ${on?c.col:'rgba(255,255,255,.12)'};background:${on?'rgba(255,255,255,.08)':'rgba(0,0,0,.25)'};color:inherit;font:inherit;cursor:pointer"><b style="color:${c.col}">${on?'✓ ':''}${c.n}</b><br><small style="color:var(--dim)">${c.d}</small></button>`}).join('')}</div>`;
  if(ACT.mended)h+=`<div class="row" style="margin:0 0 10px"><button class="big alt" id="bSprite">Heart sprite: ${ACT.sprite!==0?'Following':'Resting'}</button></div>`;
  h+=`<p style="color:var(--dim);margin:2px 0 8px">Fish log: ${Object.keys(fl).length} of 5 kinds caught${Object.keys(fl).length?' · '+Object.keys(fl).map(k=>FISHK[k][0]+' ×'+fl[k]).join(', '):''}</p>`;
- g.insertAdjacentHTML('afterbegin',h);const bs=$('bSprite');if(bs)bs.onclick=()=>{ACT.sprite=ACT.sprite!==0?0:1;sfx('click');drawInv()};g.querySelectorAll('.charm').forEach(b=>b.onclick=()=>{const k=b.dataset.c;P.charms=P.charms||[];if(P.charms.includes(k))P.charms=P.charms.filter(x=>x!==k);else{if(P.charms.length>=2)P.charms.shift();P.charms.push(k)}sfx('click');drawInv()})};
+ g.insertAdjacentHTML('afterbegin',h);const bs=$('bSprite');if(bs)bs.onclick=()=>{ACT.sprite=ACT.sprite!==0?0:1;sfx('click');drawInv()};g.querySelectorAll('.charm').forEach(b=>b.onclick=()=>{const k=b.dataset.c;P.charms=P.charms||[];if(P.charms.includes(k))P.charms=P.charms.filter(x=>x!==k);else{if(P.charms.length>=chSlots())P.charms.shift();P.charms.push(k)}sfx('click');drawInv()})};
 SHOW_ORDER.push(['Food and potions',[...Object.keys(FOODS),...Object.keys(POTS),'recall']],['Fish',Object.keys(FISHK)],['Throwables and ammo',['bomb','storch','flare','farrow','garrow']],['Camp pieces',['door','idoor','pot','alch','stand','flowerpot','rug','corallamp','citylamp','bonelamp','banner']]);
 SHOW_ORDER[0][1].push('spear','rod');
 $('bigmap').addEventListener('click',e=>{if(!P.compass||!BMT){if(!P.compass&&!ACT.pinTip){ACT.pinTip=1;toast('Craft a compass to drop pins on the map')}return}const r=$('bigmap').getBoundingClientRect(),X=(e.clientX-r.left)*512/r.width,Y=(e.clientY-r.top)*512/r.height,x=BMT.bx+X/BMT.sc,y=BMT.by+Y/BMT.sc,L=LAYM?LAYER:0;
@@ -4555,7 +4557,8 @@ function findRooms(x0,y0,x1,y1){const out=[],done=new Uint8Array((x1-x0+1)*(y1-y
   for(let pass=0;pass<2;pass++)for(const j of [...tiles]){const jx=j%W,jy=(j/W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(jy+dy)*W+jx+dx;if((isBW(wall[k])||isDoorO(obj[k]))&&!tiles.has(k)){let nb=0;for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]])if(tiles.has(k+ey*W+ex))nb++;if(nb>=2)tiles.add(k)}}}
   let best=10,bn=-1;for(const t in mats)if(mats[t]>bn){bn=mats[t];best=+t}
   let rx0=1e9,ry0=1e9,rx1=-1,ry1=-1;for(const j of tiles){const jx=j%W,jy=(j/W)|0;rx0=Math.min(rx0,jx);rx1=Math.max(rx1,jx);ry0=Math.min(ry0,jy);ry1=Math.max(ry1,jy)}
-  out.push({inside:new Set(seenL),tiles,mat:BMAT[best].roof,x0:rx0,y0:ry0,x1:rx1,y1:ry1,key:Math.min(...seenL)})}
+  let rmat=BMAT[best].roof;for(const j of seenL){const o=ROOFOVR.get(j);if(o){rmat=o;break}}
+  out.push({inside:new Set(seenL),tiles,mat:rmat,x0:rx0,y0:ry0,x1:rx1,y1:ry1,key:Math.min(...seenL)})}
  return out}
 function roofTick(dt){if(!running)return;ROOFT-=dt;
  if(ROOFT<=0){ROOFT=.4;const cx=Math.floor(P.x),cy=Math.floor(P.y),R=34,x0=Math.max(1,cx-R),y0=Math.max(1,cy-R),x1=Math.min(W-2,cx+R),y1=Math.min(H-2,cy+R);
@@ -4576,24 +4579,46 @@ function roofTex(mat,band,edges,v){const k=mat+band+edges*4+v*1000;let c=RTC.get
  if(edges&8){g.fillStyle=C[2];g.fillRect(0,0,2,32)}
  if(edges&4){g.fillStyle=C[2];g.fillRect(0,26,32,6);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,31,32,1)}
  RTC.set(k,c);return c}
-function drawRoofs(now){if(!ROOFS.length)return;const vx0=Math.floor(camX/T)-1,vy0=Math.floor(camY/T)-1,vx1=vx0+Math.ceil(CW/T)+3,vy1=vy0+Math.ceil(CH/T)+3;
- for(const r of ROOFS){if(r.a<.02||r.x1<vx0||r.x0>vx1||r.y1<vy0||r.y0>vy1)continue;ctx.globalAlpha=Math.min(1,r.a);
-  const hor=true,ridge=hor?(r.y0+r.y1)/2:(r.x0+r.x1)/2;
-  // soft shadow below the eave
-  ctx.fillStyle='rgba(0,0,0,.22)';for(const j of r.tiles){const jx=j%W,jy=(j/W)|0;if(!r.tiles.has(j+W)&&!(wall[j]||isDoorO(obj[j])))ctx.fillRect(jx*T-camX,(jy+1)*T-camY,T,T*.22)}
-  for(const j of r.tiles){const jx=j%W,jy=(j/W)|0,sx=jx*T-camX,sy=jy*T-camY;
-   let band;if(hor){const d=jy-ridge;band=Math.abs(d)<.5?0:d<0?1:2}else{const d=jx-ridge;band=Math.abs(d)<.5?0:d<0?1:2}
-   const ed=(!r.tiles.has(j-W)?1:0)|(!r.tiles.has(j+1)?2:0)|(!r.tiles.has(j+W)?4:0)|(!r.tiles.has(j-1)?8:0);
-   const front=(ed&4)&&(wall[j]||isDoorO(obj[j]));
-   if(front){ctx.drawImage(roofTex(r.mat,band,ed&~4,vari[j]&3),0,0,32,15,sx,sy,T,T*15/32);const C=RCOL[r.mat];ctx.fillStyle=C[2];ctx.fillRect(sx,sy+T*13/32,T,T*5/32);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(sx,sy+T*18/32,T,T*2/32)}
-   else ctx.drawImage(roofTex(r.mat,band,ed,vari[j]&3),sx,sy,T,T);
-   if(!hor&&band===0){}}
-  ctx.globalAlpha=1}}
+// ---- hipped roofs: one cached sprite per room, four lit slopes, shingles, ridge, eaves ----
+RCOL.glass=['#9fd8e8','#7fbcd0','#4a7f96','#d6f4ff'];RCOL.copper=['#4f9a86','#3f7f6e','#2c5a4e','#74c2aa'];RCOL.thatch=['#c9a24a','#a8843a','#7a5e26','#e2c06a'];
+const ROOFOVR=new Map();
+const RSPR=new Map();
+function roofSprite(r){const k=r.x0+','+r.y0+','+r.x1+','+r.y1+'|'+r.mat+'|'+r.tiles.size;let c=RSPR.get(k);if(c)return c;if(RSPR.size>80)RSPR.clear();
+ const S=24,wT=r.x1-r.x0+1,hT=r.y1-r.y0+1,L=-.24,Rr=wT+.24,Top=-.72,Bot=hT-.45,oy=.12,cw=Math.ceil((Rr-L)*S),ch=Math.ceil((Bot-Top+oy+.3)*S);
+ c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d'),X=x=>(x-L)*S,Y=y=>(y-Top+oy)*S,C=RCOL[r.mat]||RCOL.slate,glass=r.mat==='glass';
+ const ridgeY=Top+(Bot-Top)*.38,d=Math.max(.2,Math.min((Rr-L)/2-.18,(ridgeY-Top)*1.2+.35)),rl=L+d,rr=Rr-d;
+ const polys=[{p:[[L,Top],[Rr,Top],[rr,ridgeY],[rl,ridgeY]],c:C[3],sh:.9},{p:[[rl,ridgeY],[rr,ridgeY],[Rr,Bot],[L,Bot]],c:C[0],sh:1},{p:[[L,Top],[rl,ridgeY],[L,Bot]],c:C[3],sh:1.08},{p:[[Rr,Top],[rr,ridgeY],[Rr,Bot]],c:C[1],sh:.82}];
+ const path=pp=>{g.beginPath();pp.forEach(([x,y],n)=>n?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.closePath()};
+ for(const P2 of polys){path(P2.p);g.save();g.clip();g.fillStyle=P2.c;g.globalAlpha=glass?.62:1;g.fillRect(0,0,cw,ch);g.globalAlpha=1;
+  if(glass){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;for(let x=Math.floor(L);x<Rr;x+=.5){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),ch);g.stroke()}for(let y=Top;y<Bot;y+=.5){g.beginPath();g.moveTo(0,Y(y));g.lineTo(cw,Y(y));g.stroke()}g.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<6;k++)g.fillRect(X(L+(k*.37*(Rr-L))%(Rr-L)),Y(Top+.2+(k%3)*.4),S*.5,S*.12)}
+  else{const row=.24;let n=0;for(let y=Top;y<Bot+row;y+=row,n++){g.fillStyle='rgba(0,0,0,.26)';g.fillRect(0,Y(y)-1,cw,1.5);g.fillStyle='rgba(255,255,255,.10)';g.fillRect(0,Y(y)+.5,cw,1);const off=(n%2)*.17;g.fillStyle='rgba(0,0,0,.16)';for(let x=L+off;x<Rr;x+=.34)g.fillRect(X(x),Y(y),1,row*S-1.5);
+    g.fillStyle='rgba(0,0,0,.07)';for(let x=L+off+.06;x<Rr;x+=.68)if(hash2(Math.round(x*9),n,r.x0+r.y0)<.45)g.fillRect(X(x),Y(y)+1,S*.22,row*S-3)}}
+  // light falls from the top left: shade each slope
+  if(P2.sh!==1){g.fillStyle=P2.sh>1?`rgba(255,255,255,${(P2.sh-1)*1.6})`:`rgba(0,0,0,${(1-P2.sh)*1.4})`;g.fillRect(0,0,cw,ch)}
+  g.restore()}
+ // hips, ridge cap, outline
+ g.lineCap='round';g.strokeStyle=C[2];g.lineWidth=2;for(const [a,b] of [[[L,Top],[rl,ridgeY]],[[Rr,Top],[rr,ridgeY]],[[L,Bot],[rl,ridgeY]],[[Rr,Bot],[rr,ridgeY]]]){g.beginPath();g.moveTo(X(a[0]),Y(a[1]));g.lineTo(X(b[0]),Y(b[1]));g.stroke()}
+ g.strokeStyle=C[3];g.lineWidth=1;for(const [a,b] of [[[L,Top],[rl,ridgeY]],[[L,Bot],[rl,ridgeY]]]){g.beginPath();g.moveTo(X(a[0])+1,Y(a[1])+1);g.lineTo(X(b[0])+1,Y(b[1])+1);g.stroke()}
+ g.lineWidth=S*.16;g.strokeStyle='#14101a';g.beginPath();g.moveTo(X(rl),Y(ridgeY));g.lineTo(X(rr),Y(ridgeY));g.stroke();g.lineWidth=S*.11;g.strokeStyle=glass?'#5a7f8e':C[2];g.beginPath();g.moveTo(X(rl),Y(ridgeY));g.lineTo(X(rr),Y(ridgeY));g.stroke();
+ g.lineWidth=2;g.strokeStyle=glass?'#e8fbff':C[3];g.beginPath();g.moveTo(X(rl)+1,Y(ridgeY)-S*.03);g.lineTo(X(rr)-1,Y(ridgeY)-S*.03);g.stroke();
+ if(!glass){g.fillStyle=C[2];for(const x of [rl,rr]){g.beginPath();g.arc(X(x),Y(ridgeY),S*.1,0,7);g.fill()}}
+ path([[L,Top],[Rr,Top],[Rr,Bot],[L,Bot]]);g.lineWidth=2;g.strokeStyle='#14101a';g.stroke();
+ // eave fascia board and drip shadow along the front
+ g.fillStyle='#14101a';g.fillRect(X(L)-1,Y(Bot)-1,X(Rr)-X(L)+2,S*.16+2);g.fillStyle=glass?'#6a8a96':'#6e4522';g.fillRect(X(L),Y(Bot),X(Rr)-X(L),S*.13);g.fillStyle=glass?'#9ab8c4':'#9a6a3a';g.fillRect(X(L),Y(Bot),X(Rr)-X(L),S*.04);
+ const gr=g.createLinearGradient(0,Y(Bot)+S*.16,0,Y(Bot)+S*.42);gr.addColorStop(0,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(X(L)+S*.1,Y(Bot)+S*.16,X(Rr)-X(L)-S*.2,S*.26);
+ // rooms that aren't rectangles: keep the roof only over the room
+ if(r.tiles.size<wT*hT){const m2=document.createElement('canvas');m2.width=cw;m2.height=ch;const mg=m2.getContext('2d');mg.fillStyle='#000';
+  for(const j of r.tiles){const jx=j%W-r.x0,jy=(j/W|0)-r.y0,up=!r.tiles.has(j-W),dn=!r.tiles.has(j+W),lf=!r.tiles.has(j-1),rt=!r.tiles.has(j+1);mg.fillRect(X(jx-(lf?.24:0)),Y(jy-(up?.72:0)),S*(1+(lf?.24:0)+(rt?.24:0)),S*(1+(up?.72:0))-(dn?S*.45-S*.45:0)+(dn?S*.0:0))}
+  g.globalCompositeOperation='destination-in';g.drawImage(m2,0,0);g.globalCompositeOperation='source-over'}
+ c.L=L;c.Top=Top-oy;c.S=S;RSPR.set(k,c);return c}
+function drawRoofs(now){if(!ROOFS.length)return;const vx0=Math.floor(camX/T)-2,vy0=Math.floor(camY/T)-2,vx1=vx0+Math.ceil(CW/T)+4,vy1=vy0+Math.ceil(CH/T)+4;
+ for(const r of ROOFS){if(r.a<.02||r.x1<vx0||r.x0>vx1||r.y1<vy0||r.y0>vy1)continue;const c=roofSprite(r),sc=T/c.S;
+  ctx.globalAlpha=Math.min(1,r.a);ctx.drawImage(c,(r.x0+c.L)*T-camX,(r.y0+c.Top)*T-camY,c.width*sc,c.height*sc);ctx.globalAlpha=1}}
 
 // ---- The Old Waystation (v2): a small town you build up, piece by piece, with ore ----
 const WSN='The Old Waystation';
 const WSST=[
- {k:'hall',n:'Hearth Hall',ic:'🏠',d:'A big timber lodge with a hearth and a bed. A waystone links it to camp, and a trader sets up a stall.',c:{wood:600,stone:1200,coal:300,gel:20},who:'Mira the trader'},
+ {k:'hall',n:'Hearth Hall',ic:'🏠',d:'A big timber lodge with a hearth and a bed. A waystone links it to camp, and a trader sets up a stall.',c:{stone:2500,coal:700,copperbar:150,wood:400,gel:20},who:'Mira the trader'},
  {k:'smithy',n:'Smithy',ic:'⚒',d:'A stone forge and Brann the smith, who reinforces your pickaxe, axe and weapons. Ten levels each.',c:{stone:1600,copper:900,iron:500,coal:600},who:'Brann the smith'},
  {k:'store',n:'Storehouse',ic:'📦',d:'A storehouse with two big vaults, and Pell\'s job board with paid work every day. Jobs pay Mender marks.',c:{wood:800,stone:1500,copperbar:200,ironbar:120},who:'Pell the quartermaster'},
  {k:'tower',n:'Watchtower',ic:'🗼',d:'A watchtower and lamps all the way from the meadow. +1 heart, night creatures keep off the lit road, and you get a Waystone to place anywhere you like.',c:{stone:2500,iron:1200,coal:1200,glowcap:20},who:'the lamplighters'},
@@ -4650,13 +4675,14 @@ function mendFloor(){const m=ACT.mw;if(!m||m.v!==2)return;const k=seed+'|'+m.x+'
  mendRoad(i=>{if(floor[i]===F.WATER||floor[i]===F.DWATER)return;if(!outdoor[i]){outdoor[i]=1;floor[i]=F.SAND}else if(floor[i]!==F.GRASS)floor[i]=F.SAND});
  for(let y=m.y-12;y<=m.y+12;y++)for(let x=m.x-16;x<=m.x+16;x++){const i=y*W+x,edge=Math.abs(x-m.x)===16||Math.abs(y-m.y)===12;outdoor[i]=1;if(edge)continue;if(floor[i]===F.WATER||floor[i]===F.DWATER)continue;if(!TOWNF.has(i))floor[i]=F.GRASS}
  wsOwnRebuild()}
-function wsOwnRebuild(){const m=ACT.mw;WSOWN=new Set();TOWNF=new Map();if(!m||m.v!==2)return;const P2=wsPlan();
+function wsOwnRebuild(){const m=ACT.mw;WSOWN=new Set();TOWNF=new Map();ROOFOVR.clear();ROOFK='';try{pjOwnAdd()}catch(e){console.error(e)}if(!m||m.v!==2)return;const P2=wsPlan();
  for(let s=0;s<P2.length;s++){const lim=s<m.st?P2[s].length:s===m.st?m.bi:0;for(let n=0;n<lim;n++){const [i,k,v]=P2[s][n];if(k==='f'){TOWNF.set(i,v);floor[i]=v==='path'?F.SAND:F.CAVE}else if(k==='w'||k==='o'||k==='m')WSOWN.add(i)}}
  if(m.board)WSOWN.add(m.board);if(m.ws2)WSOWN.add(m.ws2)}
 const wsOwn=i=>WSOWN.size>0&&WSOWN.has(i);
 // ---------- delivery and progress ----------
-function mendNeed(){const m=ACT.mw;if(!m||m.st>=5)return null;const c=WSST[m.st].c,o={};for(const k in c)o[k]=Math.max(0,c[k]-(m.got[k]||0));return o}
-function mendFrac(){const m=ACT.mw;if(!m||m.st>=5)return 1;const c=WSST[m.st].c;let a=0,n=0;for(const k in c){a+=Math.min(1,(m.got[k]||0)/c[k]);n++}return a/n}
+function wsCostNow(){const m=ACT.mw;if(!m.mul)m.mul=pjMulFor(1);return scaleCost(WSST[m.st].c,m.mul)}
+function mendNeed(){const m=ACT.mw;if(!m||m.st>=5)return null;const c=wsCostNow(),o={};for(const k in c)o[k]=Math.max(0,c[k]-(m.got[k]||0));return o}
+function mendFrac(){const m=ACT.mw;if(!m||m.st>=5)return 1;const c=wsCostNow();let a=0,n=0;for(const k in c){a+=Math.min(1,(m.got[k]||0)/c[k]);n++}return a/n}
 function mendStores(){const m=ACT.mw,out=[];if(!m)return out;const big=m.v===2;for(const [i,mm] of M){if(!isStore(mm.t)||!mm.store)continue;const x=i%W,y=i/W|0;if(big?(Math.abs(x-m.x)<=16&&Math.abs(y-m.y)<=12):(Math.abs(x-m.x)<=12&&Math.abs(y-m.y)<=12))out.push(mm)}return out}
 function mendPull(fromInv){const need=mendNeed();if(!need)return 0;const m=ACT.mw;let moved=0;
  if(CREAT()){if(!fromInv)return 0;for(const k in need){m.got[k]=(m.got[k]||0)+need[k];moved+=need[k]}return moved}
@@ -4683,7 +4709,7 @@ function wsBuildTick(dt){const m=ACT.mw;if(!m||m.v!==2||m.st>=5||LAYER!==0)retur
  if(n){LR=null;if(m.bi>=P2.length)toast(WSST[m.st].n+' is built! Tap the signboard to open it.')}}
 function mendBuild(){const m=ACT.mw;if(!mendDone())return;const P2=wsPlan()[m.st];if(m.bi<P2.length){toast('The builders are still at work');return}
  if(LAYER!==0){toast('Open it from the surface');return}
- const st=m.st;m.st++;m.bi=0;m.got={};MENDF='';LR=null;
+ const st=m.st;m.st++;m.bi=0;m.got={};m.mul=pjMulFor(1);MENDF='';LR=null;
  if(st===0)wsCampStone();
  if(st===4){(ACT.skins||(ACT.skins={})).mender=1;wsVillagers()}
  if(st===3){P.hp=Math.min(maxHP(),P.hp+3);wsGive('wstone',1)}
@@ -4735,6 +4761,8 @@ function townTex(s,v){const k=s+v;let c=TFC.get(k);if(c)return c;c=document.crea
  if(s==='plank'){R(0,0,32,32,'#9c6a3a');for(let y=0;y<32;y+=8){R(0,y,32,1,'#6e4522');R(0,y+1,32,1,'#b88552');const o=(y/8+v)%2?10:22;R(o,y,1,8,'#6e4522')}for(let j=0;j<5;j++)R(hash2(j,v,61)*30|0,hash2(v,j,62)*30|0,3,1,'rgba(0,0,0,.15)')}
  else if(s==='flag'){R(0,0,32,32,'#6f6f76');const st=[[1,1,14,9],[17,1,14,13],[1,12,9,10],[12,12,7,10],[21,16,10,6],[1,24,13,7],[16,24,15,7],[12,23,3,0]];for(const [x,y,w,h] of st){if(!h)continue;R(x,y,w,h,['#8a8a92','#83838b','#90909a'][(x+y+v)%3]);R(x,y,w,1,'#a2a2aa');R(x,y+h-1,w,1,'#5e5e66')}}
  else if(s==='tile'){for(let y=0;y<2;y++)for(let x=0;x<2;x++){const lite=(x+y)%2===0;R(x*16,y*16,16,16,lite?'#b8ac94':'#9e927c');R(x*16,y*16,16,1,lite?'#d0c4ac':'#b4a890');R(x*16,y*16+15,16,1,'#7a6e5a');R(x*16+15,y*16,1,16,'#7a6e5a')}if(v===1){R(13,13,6,6,'#c9a24a')}}
+ else if(s==='dock'){R(0,0,32,32,'#2a2018');for(let k=0;k<4;k++){const y=k*8+1;R(0,y,32,6,['#9c6a3a','#8e5e32','#a8743f','#93643a'][(k+v)%4]);R(0,y,32,1,'#c08a52');R(((k*11+v*5)%28)+2,y+2,2,2,'#5a3a20')}R(3,0,2,32,'rgba(0,0,0,.25)');R(27,0,2,32,'rgba(0,0,0,.25)')}
+ else if(s==='cobble'){R(0,0,32,32,'#4e4a52');for(let y=0;y<4;y++)for(let x=0;x<4;x++){const ox=(y%2)*4,c2=['#7a7480','#6e6874','#847e8a','#726c78'][(x+y+v)%4];R(x*8+ox+1,y*8+1,6,6,c2);R(x*8+ox+1,y*8+1,6,1,'#9a94a2');R(x*8+ox+1,y*8+6,6,1,'#46424c')}}
  else if(s==='path'){R(0,0,32,32,'#b89a6a');for(let j=0;j<9;j++)R(hash2(j,v,63)*29|0,hash2(v,j,64)*29|0,3,2,['#9a7e52','#cdb48a','#8a7048'][j%3])}
  TFC.set(k,c);return c}
 function drawTownFloor(i,sx,sy){const s=TOWNF.get(i);ctx.drawImage(townTex(s,vari[i]&3),sx,sy,T,T)}
@@ -4768,7 +4796,8 @@ function drawNpcBubble(){try{drawChimney(performance.now()/1000)}catch(e){}if(NP
 const WSGC=new Map();function wsGlow(x,y,r,rgb,a){let c=WSGC.get(rgb);if(!c){c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,1,32,32,32);gr.addColorStop(0,`rgba(${rgb},1)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(0,0,64,64);WSGC.set(rgb,c)}
  const pa=ctx.globalAlpha;ctx.globalAlpha=pa*Math.max(0,Math.min(1,a));ctx.drawImage(c,x-r,y-r,r*2,r*2);ctx.globalAlpha=pa}
 function drawWsObj(o,i,sx,sy,now){const u=T,cx=sx+u/2,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+x*u,sy+y*u,w*u,h*u)},sh=(w,h)=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*.9,u*w,u*h,0,0,7);ctx.fill()};
- if(o===79){const m=ACT.mw,ready=m&&m.st<5&&mendDone()&&m.bi>=wsPlan()[m.st].length,st=m?m.st:0;sh(.45,.12);
+ if(o===79){const pid=PJIDS.find(id=>ACT.pj&&ACT.pj[id]&&ACT.pj[id].board===i);if(pid){const p=pjOf(pid),rd=p.st<3&&pjDoneMat(pid)&&p.bi>=pjPlan(pid)[p.st].length;sh(.45,.12);R(.2,.42,.08,.48,'#5a3a20');R(.72,.42,.08,.48,'#5a3a20');R(.08,.04,.84,.46,'#3e2610');R(.11,.07,.78,.4,'#b98a52');R(.11,.07,.78,.05,'#d9b07a');R(.18,.16,.64,.04,'#4a3020');R(.18,.25,.46,.04,'#4a3020');for(let k=0;k<3;k++)R(.2+k*.22,.36,.14,.06,k<p.st?'#7fe08a':k===p.st?'#ffd27a':'#6b5236');if(rd||(p.st<3&&pjFrac(pid)<1)){const pl=.5+.5*Math.sin(now*5);ctx.strokeStyle=rd?`rgba(255,215,120,${.5+.5*pl})`:`rgba(150,225,255,${.25+.3*pl})`;ctx.lineWidth=2;ctx.strokeRect(sx+u*.06,sy+u*.02,u*.88,u*.5)}if(rd){ctx.fillStyle='#ffd27a';ctx.font=`bold ${u*.5|0}px monospace`;ctx.textAlign='center';ctx.fillText('!',cx,sy-u*.12+Math.sin(now*4)*u*.05);ctx.textAlign='left'}return}
+  const m=ACT.mw,ready=m&&m.st<5&&mendDone()&&m.bi>=wsPlan()[m.st].length,st=m?m.st:0;sh(.45,.12);
   R(.2,.42,.08,.48,'#5a3a20');R(.72,.42,.08,.48,'#5a3a20');R(.08,.04,.84,.46,'#3e2610');R(.11,.07,.78,.4,'#b98a52');R(.11,.07,.78,.05,'#d9b07a');
   R(.18,.16,.64,.04,'#4a3020');R(.18,.25,.46,.04,'#4a3020');for(let k=0;k<5;k++)R(.17+k*.14,.36,.1,.06,k<st?'#7fe08a':k===st?'#ffd27a':'#6b5236');
   if(ready||(m&&m.st<5&&mendFrac()<1)){const pl=.5+.5*Math.sin(now*5);ctx.strokeStyle=ready?`rgba(255,215,120,${.5+.5*pl})`:`rgba(150,225,255,${.25+.3*pl})`;ctx.lineWidth=2;ctx.strokeRect(sx+u*.06,sy+u*.02,u*.88,u*.5)}
@@ -4825,16 +4854,16 @@ function drawWsObj(o,i,sx,sy,now){const u=T,cx=sx+u/2,R=(x,y,w,h,c)=>{ctx.fillSt
 function wsPanel(title,html,btns){closePanels();paused=true;act=null;$('wsT').textContent=title;$('wsS').innerHTML=html;$('wsB').innerHTML=(btns||'')+'<button class="big alt" id="wsClose">Close</button>';$('wsClose').onclick=closeWs;$('wsp').classList.remove('hidden')}
 function closeWs(){$('wsp').classList.add('hidden');if(running&&$('title').classList.contains('hidden'))paused=false}
 // waystone travel
-function wsStops(){const m=ACT.mw,o=[];if(!m)return o;if(m.ws2!==undefined)o.push({k:'camp',n:'Camp',i:m.ws2,l:0});if(m.ws1!==undefined)o.push({k:'ws',n:WSN,i:m.ws1,l:0});if(m.ws3)o.push({k:'own',n:'Your waystone',i:m.ws3.i,l:m.ws3.l});return o}
+function wsStops(){const m=ACT.mw,o=[];if(!m)return o;if(m.ws2!==undefined)o.push({k:'camp',n:'Camp',i:m.ws2,l:0});if(m.ws1!==undefined)o.push({k:'ws',n:WSN,i:m.ws1,l:0});{const h=ACT.pj&&ACT.pj.harbor,q=ACT.pj&&ACT.pj.quarter;if(h&&h.ws!==undefined&&h.st>=2)o.push({k:'harbor',n:'Driftwood Harbor',i:h.ws,l:0});if(q&&q.ws!==undefined&&q.st>=2)o.push({k:'quarter',n:'Lamplight Quarter',i:q.ws,l:0})}if(m.ws3)o.push({k:'own',n:'Your waystone',i:m.ws3.i,l:m.ws3.l});return o}
 function openWaystone(i){const m=ACT.mw,stops=wsStops(),here=stops.find(s=>s.i===i&&s.l===LAYER),dest=stops.filter(s=>s!==here);
  if(!dest.length){wsPanel('Waystone','<p class="mdsub">The stone hums, but there\'s nowhere linked to it yet.</p>');return}
- wsPanel('Waystone',`<p class="mdsub">The rune glows. Where to?</p><div class="tdlist">${dest.map((d,n)=>`<div class="tdrow"><div class="rfbadge">✦</div><div class="tdinfo"><b>${d.n}</b><span>${d.k==='own'?'The waystone you placed'+(d.l?(d.l===1?' (underground)':' (in the deep)'):''):d.k==='camp'?'Next to your camp in the meadow':'The town you mended'}</span></div><button class="big" data-go="${n}">Travel</button></div>`).join('')}</div>${m.ws3?'':'<p class="mdtip">Finish the Watchtower to get a waystone you can place anywhere.</p>'}`);
+ wsPanel('Waystone',`<p class="mdsub">The rune glows. Where to?</p><div class="tdlist">${dest.map((d,n)=>`<div class="tdrow"><div class="rfbadge">✦</div><div class="tdinfo"><b>${d.n}</b><span>${d.k==='own'?'The waystone you placed'+(d.l?(d.l===1?' (underground)':' (in the deep)'):''):d.k==='camp'?'Next to your camp in the meadow':d.k==='harbor'?'Gus\'s ferry at the harbor':d.k==='quarter'?'Under the clocktower':'The town you mended'}</span></div><button class="big" data-go="${n}">Travel</button></div>`).join('')}</div>${m.ws3?'':'<p class="mdtip">Finish the Watchtower to get a waystone you can place anywhere.</p>'}`);
  $('wsS').onclick=e=>{const b=e.target.closest('button[data-go]');if(!b)return;const d=dest[+b.dataset.go];closeWs();sfx('altar');startDesc('home',{x:d.i%W+.5,y:(d.i/W|0)+1.5,l:d.l})}}
 // smith reinforcement
 const RFK=[['pick','Pickaxe','Mines stone and ore faster',.06],['axe','Axe','Chops trees faster',.08],['blade','Weapons','Swords, spears and bows hit harder',.025]];
 const rfLv=k=>(ACT.rf&&ACT.rf[k])||0;
 function rfCost(n){const f=Math.pow(1.45,n);return {iron:Math.round(250*f),coal:Math.round(300*f),copper:Math.round(150*f)}}
-function rfMine(h){if(h==='axe')return 1+.08*rfLv('axe');if(h==='pick'||h==='shovel')return 1+.06*rfLv('pick');return 1}
+function rfMine(h){const e=exOn('mine')?1.3:1;if(h==='axe')return (1+.08*rfLv('axe'))*e;if(h==='pick'||h==='shovel')return (1+.06*rfLv('pick'))*e;return 1}
 function rfDmg(x){const L=rfLv('blade');if(!L)return x;return Math.max(x+(L>=4?1:0),Math.round(x*(1+.025*L)))}
 function openSmith(){const rows=RFK.map(([k,n,d,p])=>{const L=rfLv(k),c=rfCost(L);return `<div class="tdrow"><div class="rfbadge">${L}<i>/10</i></div><div class="tdinfo"><b>${n}</b><span>${d}. Now ${k==='blade'?'+'+(2.5*L)+'% damage':'+'+Math.round(p*100*L)+'% speed'}</span>${L<10?`<span class="tdc">Next: ${tCostTxt(c)}</span>`:'<span class="tok">Fully reinforced</span>'}<div class="rfpips">${Array.from({length:10},(_,j)=>`<i class="${j<L?'on':''}"></i>`).join('')}</div></div>${L<10?`<button class="big" data-rf="${k}" ${tAfford(c)?'':'disabled'}>Reinforce</button>`:''}</div>`}).join('');
  wsPanel('Brann\'s smithy',`<p class="mdsub">"Ten levels for each. Every one costs more than the last, and every one's worth it."</p><div class="tdlist">${rows}</div><p class="mdtip">Pays from your bag first, then storage inside the waystation clearing.</p>`);
@@ -4888,7 +4917,7 @@ function drawPet(now){if(!ACT.pet||!PETS.init)return;const sx=PETS.x*T-camX,sy=P
 // ---------- tick, map, migration ----------
 function mendTick(dt){if(!running)return;if(ACT.mw&&ACT.mw.ws3&&ACT.mw.ws3.l===LAYER&&obj[ACT.mw.ws3.i]!==84)ACT.mw.ws3=null;wsFwTick(dt);petTick(dt);npcTick(dt);villTick(dt);if(P.fount>0)P.fount-=dt;wsBuildTick(dt);
  MENDT-=dt;if(MENDT>0)return;MENDT=1;
- {const e=$('lgMend');if(e)e.style.display=(ACT.mw&&ACT.mw.st<5)?'':'none'}
+ {const e=$('lgMend');if(e)e.style.display=(ACT.mw&&ACT.mw.st<5)||PJIDS.some(id=>ACT.pj&&ACT.pj[id]&&ACT.pj[id].st<3)?'':'none'}
  if(LAYER!==0){if((ACT.b1||CREAT())&&!ACT.mw&&!ACT.mwtip){ACT.mwtip=1;toast('Something on the surface is waiting to be mended. Head up to find it.')}return}
  if(ACT.mw&&ACT.mw.v!==2)wsMigrate();
  if(!ACT.mw){if(ACT.b1||CREAT())mendPlace();return}
@@ -4906,15 +4935,15 @@ function renderMend(){const m=ACT.mw;$('mdT').textContent=WSN;
  const cards=WSST.map((s,k)=>`<div class="wscard ${k<m.st?'done':k===m.st?'cur':''}"><span class="wsi">${k<m.st?'✓':s.ic}</span><span>${s.n}</span></div>`).join('');
  if(m.st>=5){$('mdS').innerHTML=`<div class="wscards">${cards}</div><p class="mdsub">The waystation is whole again. Villagers fill the square, the fountain runs, and the road is lit all the way home.</p><p class="mdtip">Keep visiting: Brann reinforces tools, Pell posts new jobs every day, and Mira sells looks and crystal.</p>`;$('mdB').innerHTML='<button class="big alt" id="mdClose">Close</button>';$('mdClose').onclick=closeMend;return}
  const s=WSST[m.st],P2=wsPlan()[m.st],fr=mendFrac();let nc=0;while(nc<P2.length&&P2[nc][1]==='c')nc++;const built=Math.max(0,(m.bi-nc)/(P2.length-nc)),stores=mendStores();
- const rows=Object.entries(s.c).map(([k,v])=>{const g=Math.min(v,m.got[k]||0),pc=g/v,inv=INV[k]||0,st=stores.reduce((a,b)=>a+(b.store[k]||0),0);
+ const rows=Object.entries(wsCostNow()).map(([k,v])=>{const g=Math.min(v,m.got[k]||0),pc=g/v,inv=INV[k]||0,st=stores.reduce((a,b)=>a+(b.store[k]||0),0);
   return `<div class="mdrow"><span class="mdn">${NAMES[k]||k}</span><span class="mdbar"><i style="width:${(pc*100).toFixed(1)}%"></i></span><span class="mdv">${g.toLocaleString()} / ${v.toLocaleString()}</span><span class="mdh">${g>=v?'✓ delivered':'have '+(CREAT()?'∞':(inv+st).toLocaleString())}</span></div>`}).join('');
  const reward=['Waystone to camp · Mira the trader','Brann reinforces tools','Jobs · Mender marks shop','+1 heart · lit road · your own Waystone','Fountain · villagers · crystal trade · Mender look'][m.st];
- $('mdS').innerHTML=`<div class="wscards">${cards}</div><p class="mdsub"><b>${s.n}.</b> ${s.d}</p><div class="wsbuild"><span>Built</span><span class="mdbar big2"><i style="width:${(built*100).toFixed(1)}%"></i></span><span>${Math.round(built*100)}%</span></div>${rows}<p class="mdtip"><b>Unlocks:</b> ${reward}.<br>Builders put up a piece for every load you bring. Any crate, depot or vault you build inside the clearing feeds the site on its own, so a cart line or belts can do the hauling.</p>`;
+ $('mdS').innerHTML=`<div class="wscards">${cards}</div><p class="mdsub"><b>${s.n}.</b> ${s.d}</p>${m.mul>1.001?`<p class="mdmul">Prices ×${m.mul.toFixed(2)}: you came here later in your journey.</p>`:''}<div class="wsbuild"><span>Built</span><span class="mdbar big2"><i style="width:${(built*100).toFixed(1)}%"></i></span><span>${Math.round(built*100)}%</span></div>${rows}<p class="mdtip"><b>Unlocks:</b> ${reward}.<br>Builders put up a piece for every load you bring. Any crate, depot or vault you build inside the clearing feeds the site on its own, so a cart line or belts can do the hauling.</p>`;
  const ready=mendDone()&&m.bi>=P2.length;
  $('mdB').innerHTML=(ready?`<button class="big" id="mdBuild">Open the ${s.n}!</button>`:'<button class="big" id="mdGive">Deliver</button>')+'<button class="big alt" id="mdClose">Close</button>';
  $('mdClose').onclick=closeMend;if(ready)$('mdBuild').onclick=mendBuild;else $('mdGive').onclick=()=>{const n=mendPull(true);toast(n?'Delivered '+n.toLocaleString()+'. The builders get to work.':mendDone()?'Everything\'s delivered. The builders are finishing up.':'Nothing it needs in your bag or nearby storage');renderMend();try{drawHotbar()}catch(e){}}}
 
-{const _cl=cityLeft;cityLeft=function(){return _cl().concat(mendMarks())}}
+{const _cl=cityLeft;cityLeft=function(){return _cl().concat(mendMarks(),pjMarks())}}
 // ---- Skins and the waystation trader ----
 const SKINS={
  wander:{n:'Wanderer',d:'Your starting look.',c:null,p:{sh:'#3a74c4',shh:'#5a92dc',sl:'#2f62a8',pa:'#2a3a5c',bo:'#4a2e18',be:'#5a3a22',bu:'#c9a24a',ha:'#5a3a22',hah:'#74502e',sk:'#f0c9a0',sks:'#d9ab80',hat:null}},
@@ -4926,8 +4955,13 @@ const SKINS={
  copper:{n:'Copperclad',d:'Polished copper plate with a green patina trim.',c:{copper:2000},p:{sh:'#b86a3a',shh:'#d98a52',sl:'#9a5428',pa:'#5a3a2a',bo:'#3a2418',be:'#3a2418',bu:'#7fe0c0',ha:'#4a3020',hah:'#6a4830',sk:'#f0c9a0',sks:'#d9ab80',hat:'helm',h1:'#b86a3a',h2:'#d98a52'}},
  night:{n:'Nightshade',d:'A violet cloak and moon-white hair.',c:{iron:1000,coal:1000,glowcap:10},p:{sh:'#4a2e6b',shh:'#6a48a0',sl:'#3a2256',pa:'#2a2034',bo:'#1a1424',be:'#2a2034',bu:'#b49cff',ha:'#e8e2f0',hah:'#ffffff',sk:'#dcc0b0',sks:'#c0a090',hat:'hood',h1:'#3a2256',h2:'#4a2e6b'}},
  royal:{n:'Royal',d:'White and gold, with a circlet.',c:{iron:2000,copper:1500,crystal:10},p:{sh:'#e8e2d6',shh:'#ffffff',sl:'#c8c0b0',pa:'#3a3a5a',bo:'#2a2a3a',be:'#c9a24a',bu:'#ffd060',ha:'#f0d070',hah:'#fff0a0',sk:'#f0c9a0',sks:'#d9ab80',hat:'circ',h1:'#ffd060',h2:'#8ab4e0'}},
+ sailor:{n:'Sailor',d:'Given for lighting the harbor lighthouse.',c:null,gift:1,p:{sh:'#e8e2d6',shh:'#ffffff',sl:'#2a3a6a',pa:'#2a3a6a',bo:'#3a2614',be:'#c9503a',bu:'#ffd27a',ha:'#8a5a2a',hah:'#a87440',sk:'#e8b890',sks:'#cf9a70',hat:'beanie',h1:'#2a3a6a',h2:'#e8e2d6'}},
+ star:{n:'Stargazer',d:'Given for opening the observatory dome.',c:null,gift:1,p:{sh:'#2a2a5a',shh:'#4a4a8a',sl:'#1e1e44',pa:'#1e1e34',bo:'#14101a',be:'#c9a24a',bu:'#ffd27a',ha:'#e8e2f0',hah:'#ffffff',sk:'#e8c8a8',sks:'#c8a888',hat:'hood',h1:'#2a2a5a',h2:'#ffd27a'}},
+ lamp:{n:'Lamplighter',d:'Given for lighting the grand foundry.',c:null,gift:1,p:{sh:'#3a3a44',shh:'#5a5a66',sl:'#2a2a34',pa:'#2a2228',bo:'#1a1418',be:'#c9a24a',bu:'#ffb347',ha:'#5a3a22',hah:'#74502e',sk:'#f0c9a0',sks:'#d9ab80',hat:'hard',h1:'#3a3a44',h2:'#ffb347'}},
+ guard:{n:'City guard',d:'Blue and steel, like the old watch.',c:null,p:{sh:'#2a4a7a',shh:'#3a6aa8',sl:'#1e3a62',pa:'#2a2a34',bo:'#1a1418',be:'#8a8f96',bu:'#c9ced6',ha:'#3a2a1e',hah:'#5a4030',sk:'#e8b890',sks:'#cf9a70',hat:'helm',h1:'#8a8f96',h2:'#c9ced6'}},
+ clock:{n:'Clockmaker',d:'Brass buttons and a monocle\'s worth of style.',c:null,p:{sh:'#6a4a2a',shh:'#8a6a3a',sl:'#5a3a1e',pa:'#3a2a1e',bo:'#2a1e16',be:'#c9a24a',bu:'#ffd27a',ha:'#a8a8a8',hah:'#d0d0d0',sk:'#f0c9a0',sks:'#d9ab80',hat:'circ',h1:'#c9a24a',h2:'#ffd27a'}},
  mender:{n:'Mender',d:'Given for mending the Old Waystation.',c:null,gift:1,p:{sh:'#f0e6cc',shh:'#fff6e0',sl:'#d8c8a4',pa:'#6a5a44',bo:'#4a3a28',be:'#c9a24a',bu:'#ffd27a',ha:'#5a3a22',hah:'#74502e',sk:'#f0c9a0',sks:'#d9ab80',hat:'beanie',h1:'#c9a24a',h2:'#ffd27a'}}};
-const SKO=['wander','ranger','miner','slime','ember','tide','copper','night','royal','mender'];
+const SKO=['wander','ranger','miner','slime','ember','tide','copper','night','royal','guard','clock','mender','sailor','star','lamp'];
 function skinOwned(k){return k==='wander'||!!(ACT.skins&&ACT.skins[k])}
 function SKP(){const k=ACT.skin;return (k&&skinOwned(k)&&SKINS[k]?SKINS[k]:SKINS.wander).p}
 function drawHat(c,R,hy,p,back,u,sx,sy){if(!p.hat)return;
@@ -4997,10 +5031,237 @@ function placeTrader(){const m=ACT.mw;if(!m||m.st<1||m.tr)return;for(const [dx,d
 function lookSection(){const k=ACT.skin&&skinOwned(ACT.skin)?ACT.skin:'wander',n=SKO.filter(skinOwned).length;return `<div class="looksec"><span>Look: <b>${SKINS[k].n}</b> <i>(${n}/${SKO.length})</i></span><button class="big alt" onclick="openWard()">Wardrobe</button></div>`}
 
 // ---- app version + update check ----
-const APPV=25;var SWREG=null,UPDPEND=false;
+const APPV=26;var SWREG=null,UPDPEND=false;
 $('bUpd').onclick=async()=>{const t=$('appvT');if(!SWREG){t.textContent='Mend v'+APPV+' · updates only in the installed app';return}
  t.textContent='Mend v'+APPV+' · checking…';try{await SWREG.update();const r=await fetch('index.html',{cache:'no-store'});const tx=await r.text();const m=tx.match(/const APPV=(\d+)/);const v=m?+m[1]:APPV;
   if(v>APPV){t.textContent='Updating to v'+v+'…';try{await SWREG.update()}catch(e){}setTimeout(()=>location.reload(),600)}else t.textContent='Mend v'+APPV+' · up to date'}catch(e){t.textContent='Mend v'+APPV+' · offline, try again later'}};
+// ===== More mending projects: Driftwood Harbor, Starfall Observatory, Lamplight Quarter =====
+const PJDEF={
+ harbor:{n:'Driftwood Harbor',act:2,need:()=>!!ACT.b2,r:[34,72],flip:true,sub:'A flooded fishing harbor, all broken piers and sunken boats.',board:[3,-1],skin:'sailor',
+  st:[{n:'Fishing pier',ic:'🎣',d:'A long pier into the lagoon and a fish shack. Coral the fisher moves in and buys your catch for Mender marks.',c:{stone:2000,coal:500,copperbar:120,wood:300},reward:'Coral\'s fish market'},
+      {n:'Boathouse',ic:'⛵',d:'A stone boathouse and Gus\'s ferry. The ferry joins the waystone network.',c:{stone:2400,iron:1500,coal:800,lumitebar:60},reward:'Ferry stop on the waystone network'},
+      {n:'Lighthouse',ic:'🗼',d:'A lighthouse on the breakwater, its beam sweeping the dark. You carry its light: +2 light radius for good, and the Sailor look.',c:{stone:4000,iron:2000,lumitebar:120,crystal:30},reward:'+2 light for good · Sailor look'}]},
+ obs:{n:'Starfall Observatory',act:3,need:()=>!!ACT.b3,r:[40,82],sub:'A ruined hilltop observatory where crystals once grew under glass.',board:[3,10],skin:'star',
+  st:[{n:'Crystal greenhouse',ic:'🌱',d:'A glass greenhouse full of crystal plants. Every crystal sprout you plant grows 50% faster, and Fern sells sprouts for marks.',c:{stone:3000,copperbar:250,ironbar:150,crystal:15},reward:'Sprouts grow 50% faster · sprouts for marks'},
+      {n:'Alchemy lab',ic:'⚗',d:'Vesper\'s lab. She brews elixirs from ore that last through boss fights: haste, mining, vigor and warding.',c:{stone:3500,iron:2200,coal:1800,glowcap:30},reward:'Elixirs for boss fights'},
+      {n:'Observatory dome',ic:'🔭',d:'A great domed telescope. Reading the stars opens a third charm slot for good, and gives you the Stargazer look.',c:{stone:5000,iron:3000,lumitebar:150,crystal:40},reward:'Third charm slot · Stargazer look'}]},
+ quarter:{n:'Lamplight Quarter',act:4,need:()=>!!ACT.b4,r:[40,90],sub:'An old city district beyond the walls, dark for a hundred years.',board:[3,10],skin:'lamp',
+  st:[{n:'Market street',ic:'🏮',d:'A cobbled street, townhouses and market stalls. The merchants trade rare materials and new looks for ore.',c:{stone:4000,iron:2500,copperbar:300,coal:1500},reward:'Rare goods market'},
+      {n:'Clocktower',ic:'🕰',d:'A tall clocktower. Ring its bell at night to bring the morning, and travel here by waystone.',c:{stone:5000,iron:3000,lumitebar:120,gear:60},reward:'Bell skips the night · waystone stop'},
+      {n:'Grand foundry',ic:'🔥',d:'A great foundry and Ingrid, who reinforces your armor: three levels, +1 defense each. You also get the Lamplighter look.',c:{stone:6000,iron:4000,lumitebar:200,wardenplate:6},reward:'Armor reinforcement · Lamplighter look'}]}};
+const PJIDS=['harbor','obs','quarter'];
+for(const [o,l,c] of [[96,2,[90,150,170]],[97,0,[140,100,60]],[98,0,[160,120,80]],[99,0,[120,100,80]],[100,0,[150,110,70]],[101,2,[110,90,70]],[102,15,[255,230,150]],[103,2,[90,90,120]],[104,5,[120,230,255]],[105,2,[90,160,90]],[106,6,[150,255,150]],[107,2,[160,110,200]],[108,2,[150,90,180]],[109,4,[200,200,230]],[110,2,[80,80,140]],[111,5,[200,120,80]],[112,8,[230,210,160]],[113,10,[255,140,60]],[114,4,[180,90,60]]]){OSOL[o]=o===98||o===99?0:1;NEWL[o]=l;OBJC[o]=c}
+OSOL[98]=1;
+const pjOf=id=>(ACT.pj||(ACT.pj={}))[id];
+const pjDone=(id,s)=>{const p=ACT.pj&&ACT.pj[id];return !!p&&p.st>(s===undefined?2:s)};
+const beaten=()=>['b1','b2','b3','b4','b5'].filter(k=>ACT[k]).length;
+const pjMulFor=act=>Math.min(2,1+.34*Math.max(0,beaten()-act));
+function scaleCost(c,mul){const o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*mul/(c[k]>=100?10:1))*(c[k]>=100?10:1));return o}
+// ---------- layouts ----------
+function pjOps(id,st,fl){const o=[],F2=(x,y,s)=>o.push([x,y,'f',s]),Wl=(x,y,t)=>o.push([x,y,'w',t]),O=(x,y,i)=>o.push([x,y,'o',i]),C=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push([x,y,'c',0])};
+ const box=(x0,y0,x1,y1,t,dx,dy)=>{for(let y=y1;y>=y0;y--)for(let x=x0;x<=x1;x++){if(x!==x0&&x!==x1&&y!==y0&&y!==y1)continue;if(x===dx&&y===dy)continue;Wl(x,y,t)}},fill=(x0,y0,x1,y1,s)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)F2(x,y,s)},G=(x0,y0,x1,y1)=>o.push([x0,y0,'g',[x1,y1]]);
+ if(id==='harbor'){
+  if(st===0){C(-10,-8,3,1);fill(0,1,1,9,'dock');fill(-3,8,4,9,'dock');fill(-7,-5,-3,-2,'plank');F2(-5,0,'path');for(let x=-5;x<=0;x++)F2(x,0,'path');
+   if(fl){box(-8,-6,-2,-1,10,-5,-6);O(-5,-6,77);F2(-5,-7,'path')}else{box(-8,-6,-2,-1,10,-5,-1);O(-5,-1,77)}O(-7,-5,97);O(-3,-5,97);O(-7,-2,95);O(-3,-3,71);O(-9,0,98);O(-3,0,96);O(-1,0,94);O(-3,8,99);O(4,8,99);O(2,1,97)}
+  if(st===1){C(4,-9,12,1);fill(5,-6,10,-3,'flag');fill(7,-1,8,4,'dock');for(let x=2;x<=7;x++)F2(x,0,'path');
+   if(fl){box(4,-7,11,-2,9,7,-7);O(7,-7,78);F2(7,-8,'path')}else{box(4,-7,11,-2,9,7,-2);O(7,-2,78)}O(5,-6,95);O(10,-6,95);O(10,-3,97);O(5,-3,71);O(9,5,100);O(9,0,101);O(11,0,84);O(6,0,94)}
+  if(st===2){C(10,1,14,10);fill(11,1,13,9,'flag');fill(10,9,14,10,'flag');O(12,10,102);O(11,8,103);O(11,3,71);O(13,3,71);O(11,6,94);O(13,6,94)}}
+ if(id==='obs'){
+  if(st===0){C(-11,-11,0,-1);fill(-8,-8,-2,-4,'tile');for(let y=-2;y<=10;y++)F2(0,y,'path');for(let x=-5;x<=0;x++)F2(x,-1,'path');
+   box(-9,-9,-1,-3,31,-5,-3);O(-5,-3,77);for(const x of [-8,-6,-4,-2]){O(x,-7,104);O(x,-5,104)}G(-8,-8,-2,-4);O(-7,-1,105);O(-3,-1,91);O(-9,-1,94)}
+  if(st===1){C(0,-11,11,-1);fill(2,-8,8,-4,'flag');for(let x=0;x<=5;x++)F2(x,-1,'path');
+   box(1,-9,9,-3,9,5,-3);O(5,-3,77);O(3,-6,106);O(7,-6,106);O(3,-8,107);O(5,-8,107);O(7,-8,107);O(8,-4,95);O(6,-1,108);O(3,-1,94);O(9,-1,91)}
+  if(st===2){C(-6,1,6,10);fill(-4,2,4,8,'flag');fill(-5,3,5,7,'flag');O(0,5,109);O(3,8,110);O(-4,2,94);O(4,2,94);O(-5,7,91);O(5,7,91)}}
+ if(id==='quarter'){
+  if(st===0){C(-15,-10,15,10);for(let x=-14;x<=14;x++){F2(x,0,'cobble');F2(x,-1,'cobble')}for(let y=1;y<=10;y++){F2(0,y,'cobble');F2(1,y,'cobble')}
+   fill(-13,-8,-10,-5,'plank');fill(10,-8,13,-5,'plank');box(-14,-9,-9,-4,9,-11,-4);O(-11,-4,77);box(9,-9,14,-4,27,11,-4);O(11,-4,77);
+   O(-6,-3,111);O(-2,-3,111);O(4,-3,111);O(8,2,111);for(const x of [-13,-8,3,8,13])O(x,1,71);O(-13,-2,94);O(13,-2,94);O(-4,2,95);O(5,2,97)}
+  if(st===1){for(let y=-8;y<=-2;y++)for(let x=-3;x<=3;x++)F2(x,y,'flag');O(0,-6,112);O(3,-3,84);O(-3,-3,94);O(-3,-8,91);O(3,-8,91)}
+  if(st===2){fill(-5,4,5,8,'flag');box(-6,3,6,9,9,0,9);O(0,9,78);F2(0,10,'cobble');O(-4,5,113);O(4,5,113);O(0,7,90);O(-4,8,95);O(4,8,95);O(-2,4,71);O(2,4,71);O(3,2,114);O(-3,2,94)}}
+ return o}
+const PJPLAN={},PJPK={};
+function pjPlan(id){const p=pjOf(id),k=p.x+'|'+p.y+'|'+p.fl;if(PJPK[id]===k&&PJPLAN[id])return PJPLAN[id];PJPK[id]=k;
+ PJPLAN[id]=[0,1,2].map(s=>{const out=[];for(const op of pjOps(id,s,p.fl)){const dy=p.fl?-op[1]:op[1];if(op[2]==='g'){const [x1,y1]=op[3];const ya=p.fl?-y1:y1;for(let y=Math.min(dy,ya);y<=Math.max(dy,ya);y++)for(let x=op[0];x<=x1;x++)out.push([(p.y+y)*W+p.x+x,'g',0]);continue}out.push([(p.y+dy)*W+p.x+op[0],op[2],op[3]])}
+  const rank=e=>e[1]==='c'?0:e[1]==='f'||e[1]==='g'?1:e[1]==='w'?2+(p.fl?e[0]:1e6-e[0])/1e7:e[1]==='o'&&(e[2]===77||e[2]===78)?3:4;
+  return out.map((e,n)=>[...e,n]).sort((a,b)=>rank(a)-rank(b)||a[3]-b[3]).map(e=>e.slice(0,3))});return PJPLAN[id]}
+// ---------- finding and carving a site ----------
+function sites(){const o=[];if(ACT.mw)o.push(ACT.mw);for(const id of PJIDS){const p=ACT.pj&&ACT.pj[id];if(p)o.push(p)}return o}
+function pjSiteOK(cx,cy){if(cx<20||cy<16||cx>W-20||cy>H-18)return -1;for(const s of sites())if(Math.hypot(s.x-cx,s.y-cy)<44)return -1;let sc=0;
+ for(let y=cy-12;y<=cy+12;y++)for(let x=cx-17;x<=cx+17;x++){const i=y*W+x,w=wall[i];if(machT[i]||isBW(w)||inRuin[i]||regMap[i]||w===11||w===12||w===15)return -1;if(obj[i]&&obj[i]!==75&&obj[i]!==8)return -1;
+  if((floor[i]===F.WATER||floor[i]===F.DWATER)&&Math.abs(x-cx)<=15&&Math.abs(y-cy)<=11)return -1;if(seen[i]&&!w)sc+=2}
+ if(typeof LAIR!=='undefined'&&LAIR&&Math.hypot(cx-LAIR.x,cy-LAIR.y)<24)return -1;if(typeof CHAM!=='undefined'&&CHAM&&Math.hypot(cx-CHAM.x,cy-CHAM.y)<24)return -1;return sc}
+function pjRoad(p,fn){const MR0=26+MMW(),a=Math.atan2(p.y-CY,p.x-CX),sx=CX+Math.cos(a)*(MR0-3),sy=CY+Math.sin(a)*(MR0-3),ex=p.x,ey=p.y+(p.y>CY?-12:12),L=Math.hypot(ex-sx,ey-sy);
+ for(let t=0;t<=L;t+=.5){const px=sx+(ex-sx)*t/L,py=sy+(ey-sy)*t/L;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=Math.round(px+dx*.7),y=Math.round(py+dy*.7);if(x<3||y<3||x>W-4||y>H-4)continue;const i=y*W+x;if(regMap[i]||inRuin[i])continue;fn(i)}}}
+function pjPlace(id){const D=PJDEF[id],MR0=26+MMW();let best=null,bs=1e9;
+ for(let r=MR0+D.r[0];r<=MR0+D.r[1];r+=3)for(let k=0;k<56;k++){const a=k/56*6.283+r*.53+id.length,x=Math.round(CX+Math.cos(a)*r),y=Math.round(CY+Math.sin(a)*r),s=pjSiteOK(x,y);if(s>=0&&s<bs){bs=s;best={x,y}}}
+ if(!best)return false;const {x:cx,y:cy}=best,fl=D.flip?cy<CY:false;
+ const p=(ACT.pj||(ACT.pj={}))[id]={x:cx,y:cy,fl,st:0,bi:0,got:{},mul:pjMulFor(D.act)};PJPK[id]='';
+ for(let y=cy-11;y<=cy+11;y++)for(let x=cx-15;x<=cx+15;x++){const i=y*W+x;wall[i]=0;if(obj[i]===75||obj[i]===8)obj[i]=0}
+ pjRoad(p,i=>{if(!machT[i]&&!isBW(wall[i])&&wall[i]!==11&&wall[i]!==12&&wall[i]!==15)wall[i]=0});
+ const P2=pjPlan(id);for(let s=0;s<3;s++)for(const [i,k] of P2[s])if(k==='w'&&hash2(i,s,seed+901)<.42)wall[i]=20;
+ {const cl=[];for(const st of P2)for(const [i,k] of st)if(k==='c')cl.push(i);for(let k=0;k<26;k++){const i=cl[Math.floor(hash2(k,cy,seed+902)*cl.length)];if(i!==undefined&&!obj[i])wall[i]=20}}
+ // the harbor's lagoon, and a few sunken wrecks in it
+ if(id==='harbor')for(let y=1;y<=11;y++)for(let x=-15;x<=15;x++){const yy=fl?-y:y,i=(cy+yy)*W+cx+x;wall[i]=0;floor[i]=y===1?F.SAND:F.WATER}
+ const bx=D.board[0],by=fl?-D.board[1]:D.board[1],bi=(cy+by)*W+cx+bx;wall[bi]=0;obj[bi]=79;p.board=bi;
+ pjFloor(id,true);LR=null;wsOwnRebuild();toast('A broken place has appeared: '+D.n+'. It\'s marked on your map.',true);sfx('altar');return true}
+function pjFloor(id,force){const p=pjOf(id);if(!p||LAYER!==0)return;const k=seed+'|'+p.x+'|'+p.y+'|'+p.st+'|'+p.bi;if(!force&&p._fk===k)return;p._fk=k;
+ pjRoad(p,i=>{if(floor[i]===F.WATER||floor[i]===F.DWATER)return;if(!outdoor[i]){outdoor[i]=1;floor[i]=F.SAND}else if(floor[i]!==F.GRASS)floor[i]=F.SAND});
+ for(let y=p.y-12;y<=p.y+12;y++)for(let x=p.x-16;x<=p.x+16;x++){const i=y*W+x,edge=Math.abs(x-p.x)===16||Math.abs(y-p.y)===12;outdoor[i]=1;if(edge)continue;if(floor[i]===F.WATER||floor[i]===F.DWATER||floor[i]===F.SAND&&id==='harbor')continue;if(!TOWNF.has(i))floor[i]=F.GRASS}}
+function pjOwnAdd(){for(const id of PJIDS){const p=ACT.pj&&ACT.pj[id];if(!p)continue;const P2=pjPlan(id);
+  for(let s=0;s<3;s++){const lim=s<p.st?P2[s].length:s===p.st?p.bi:0;for(let n=0;n<lim;n++){const [i,k,v]=P2[s][n];if(k==='f'){TOWNF.set(i,v);floor[i]=v==='path'?F.SAND:F.CAVE}else if(k==='g')ROOFOVR.set(i,'glass');else if(k==='w'||k==='o')WSOWN.add(i)}}
+  if(p.board!==undefined)WSOWN.add(p.board)}}
+// ---------- delivery and building ----------
+function pjCost(id){const p=pjOf(id);if(!p||p.st>=3)return null;if(!p.mul)p.mul=pjMulFor(PJDEF[id].act);return scaleCost(PJDEF[id].st[p.st].c,p.mul)}
+function pjNeed(id){const p=pjOf(id),c=pjCost(id);if(!c)return null;const o={};for(const k in c)o[k]=Math.max(0,c[k]-(p.got[k]||0));return o}
+function pjFrac(id){const p=pjOf(id),c=pjCost(id);if(!c)return 1;let a=0,n=0;for(const k in c){a+=Math.min(1,(p.got[k]||0)/c[k]);n++}return a/n}
+function pjDoneMat(id){const n=pjNeed(id);return !!n&&Object.values(n).every(v=>v<=0)}
+function pjStores(id){const p=pjOf(id),out=[];if(!p)return out;for(const [i,mm] of M){if(!isStore(mm.t)||!mm.store)continue;const x=i%W,y=i/W|0;if(Math.abs(x-p.x)<=16&&Math.abs(y-p.y)<=12)out.push(mm)}return out}
+function pjPull(id,fromInv){const need=pjNeed(id);if(!need)return 0;const p=pjOf(id);let moved=0;
+ if(CREAT()){if(!fromInv)return 0;for(const k in need){p.got[k]=(p.got[k]||0)+need[k];moved+=need[k]}return moved}
+ for(const k in need){let n=need[k];if(n<=0)continue;for(const s of pjStores(id)){if(n<=0)break;const h=s.store[k]||0;if(!h)continue;const t=Math.min(h,n);s.store[k]-=t;if(!s.store[k])delete s.store[k];s.n-=t;n-=t;p.got[k]=(p.got[k]||0)+t;moved+=t}
+  if(fromInv&&n>0&&(INV[k]||0)>0){const t=Math.min(INV[k],n);INV[k]-=t;n-=t;p.got[k]=(p.got[k]||0)+t;moved+=t}}return moved}
+function pjApply(id,op){const p=pjOf(id),[i,k,v]=op,x=i%W,y=i/W|0;
+ if(k==='g'){ROOFOVR.set(i,'glass');ROOFK='';return true}
+ if(k==='c'){if(wall[i]&&!machT[i]&&!isBW(wall[i])&&wall[i]!==11&&wall[i]!==12&&wall[i]!==15)wall[i]=0;if(obj[i]===75||obj[i]===8)obj[i]=0;return true}
+ if(k==='f'){TOWNF.set(i,v);floor[i]=v==='path'?F.SAND:F.CAVE;return true}
+ const onMe=Math.floor(P.x)===x&&Math.floor(P.y)===y;
+ if(k==='w'){if(machT[i]||isBW(wall[i])&&wall[i]!==v)return true;if(onMe)return false;if(obj[i]&&obj[i]!==77&&obj[i]!==78)return true;wall[i]=v;WSOWN.add(i);burst(x+.5,y+.5,v===10?'#c8935a':'#a9a9b1',5);return true}
+ if(k==='o'){if(wall[i]&&wall[i]!==20)return true;if(wall[i]===20)wall[i]=0;if(machT[i]||obj[i]&&obj[i]!==v)return true;if(onMe&&OSOL[v])return false;obj[i]=v;WSOWN.add(i);burst(x+.5,y+.5,'#ffe2a0',6);if(v===84)p.ws=i;if(v===100&&floor[i]!==F.WATER)floor[i]=F.WATER;return true}
+ return true}
+let PJBT=0;
+function pjBuildTick(id,dt){const p=pjOf(id);if(!p||p.st>=3||LAYER!==0)return;const P2=pjPlan(id)[p.st],fr=pjFrac(id);let nc=0;while(nc<P2.length&&P2[nc][1]==='c')nc++;
+ if(fr>0&&p.bi<nc){while(p.bi<nc){pjApply(id,P2[p.bi]);p.bi++}LR=null;for(let k=0;k<12;k++){const i=P2[Math.floor(Math.random()*nc)][0];burst(i%W+.5,(i/W|0)+.5,'#b8a888',3)}sfx('brk',p.x+.5,p.y+.5,3)}
+ const target=fr<=0?0:fr>=1?P2.length:nc+Math.floor(fr*(P2.length-nc)+1e-9);if(p.bi>=target)return;
+ p._bt=(p._bt||0)-dt;if(p._bt>0)return;p._bt=.09;let n=0,snd=false;
+ while(p.bi<target&&n<3){if(!pjApply(id,P2[p.bi]))break;const k=P2[p.bi][1];p.bi++;n++;if(!snd&&(k==='w'||k==='o')){snd=true;const i=P2[p.bi-1][0];if(Math.hypot(i%W-P.x,(i/W|0)-P.y)<22)sfx('place',i%W+.5,(i/W|0)+.5)}}
+ if(n){LR=null;if(p.bi>=P2.length)toast(PJDEF[id].st[p.st].n+' is built! Tap the signboard to open it.')}}
+function pjBuild(id){const p=pjOf(id),D=PJDEF[id];if(!pjDoneMat(id)||p.bi<pjPlan(id)[p.st].length)return;if(LAYER!==0){toast('Open it from the surface');return}
+ const st=p.st;p.st++;p.bi=0;p.got={};p.mul=pjMulFor(D.act);LR=null;ROOFK='';
+ if(st===2){(ACT.skins||(ACT.skins={}))[D.skin]=1}
+ wsFireworks(p.x,p.y-2);pjFloor(id,true);wsOwnRebuild();
+ const msg={harbor:['The pier is open! Coral will buy your fish for marks.','The boathouse is open. Gus\'s ferry joins the waystone network.','The lighthouse burns! +2 light for good, and the Sailor look is yours.'],
+  obs:['The greenhouse glows. Crystal sprouts grow 50% faster now.','Vesper\'s lab is open. Elixirs bubble on the shelves.','The dome opens to the stars: a third charm slot is yours, and the Stargazer look.'],
+  quarter:['The market is open! Rare goods and new looks.','The clocktower rings out. Ring its bell at night to bring the morning.','The foundry roars. Ingrid can reinforce your armor, and the Lamplighter look is yours.']}[id][st];
+ toast(msg,true);openProject(id)}
+// ---------- the project panel (shares the waystation's) ----------
+let CURPJ=null;
+function openProject(id){closePanels();paused=true;act=null;CURPJ=id;$('mendp').classList.remove('hidden');renderProject(id)}
+function renderProject(id){const p=pjOf(id),D=PJDEF[id];$('mdT').textContent=D.n;
+ const cards=D.st.map((s,k)=>`<div class="wscard ${k<p.st?'done':k===p.st?'cur':''}"><span class="wsi">${k<p.st?'✓':s.ic}</span><span>${s.n}</span></div>`).join('');
+ if(p.st>=3){$('mdS').innerHTML=`<div class="wscards pj3">${cards}</div><p class="mdsub">${D.n} is mended. Its people are home again.</p>`;$('mdB').innerHTML='<button class="big alt" id="mdClose">Close</button>';$('mdClose').onclick=closeMend;return}
+ const s=D.st[p.st],c=pjCost(id),P2=pjPlan(id)[p.st];let nc=0;while(nc<P2.length&&P2[nc][1]==='c')nc++;const built=Math.max(0,(p.bi-nc)/(P2.length-nc)),stores=pjStores(id);
+ const rows=Object.entries(c).map(([k,v])=>{const g=Math.min(v,p.got[k]||0),pc=g/v,inv=INV[k]||0,st=stores.reduce((a,b)=>a+(b.store[k]||0),0);
+  return `<div class="mdrow"><span class="mdn">${NAMES[k]||k}</span><span class="mdbar"><i style="width:${(pc*100).toFixed(1)}%"></i></span><span class="mdv">${g.toLocaleString()} / ${v.toLocaleString()}</span><span class="mdh">${g>=v?'✓ delivered':'have '+(CREAT()?'∞':(inv+st).toLocaleString())}</span></div>`}).join('');
+ $('mdS').innerHTML=`<div class="wscards pj3">${cards}</div><p class="mdsub">${p.st===0?D.sub+' ':''}<b>${s.n}.</b> ${s.d}</p>${p.mul>1.001?`<p class="mdmul">Prices ×${p.mul.toFixed(2)}: you came here later in your journey.</p>`:''}<div class="wsbuild"><span>Built</span><span class="mdbar big2"><i style="width:${(built*100).toFixed(1)}%"></i></span><span>${Math.round(built*100)}%</span></div>${rows}<p class="mdtip"><b>Unlocks:</b> ${s.reward}.<br>Any crate, depot or vault you build inside the clearing feeds the site on its own.</p>`;
+ const ready=pjDoneMat(id)&&p.bi>=P2.length;
+ $('mdB').innerHTML=(ready?`<button class="big" id="mdBuild">Open the ${s.n}!</button>`:'<button class="big" id="mdGive">Deliver</button>')+'<button class="big alt" id="mdClose">Close</button>';
+ $('mdClose').onclick=closeMend;if(ready)$('mdBuild').onclick=()=>pjBuild(id);else $('mdGive').onclick=()=>{const n=pjPull(id,true);toast(n?'Delivered '+n.toLocaleString()+'. The builders get to work.':pjDoneMat(id)?'Everything\'s delivered. The builders are finishing up.':'Nothing it needs in your bag or nearby storage');renderProject(id);try{drawHotbar()}catch(e){}}}
+// ---------- residents ----------
+const FISHP={minnow:1,cavefish:2,glowfin:3,koi:4};
+function catchOfDay(){const k=Object.keys(FISHP);return k[Math.floor(time/(DAY*2))%k.length]}
+function openCoral(){const cod=catchOfDay(),have=Object.keys(FISHP).filter(k=>(INV[k]||0)>0);let pts=0;for(const k of have)pts+=INV[k]*FISHP[k]*(k===cod?2:1);const mk=Math.floor(pts/6);
+ wsPanel('Coral\'s fish market',`<p class="mdsub">"Six points of fish buys a mark. Today I'm paying double for <b>${NAMES[cod]||cod}</b>."</p><div class="tdlist">${Object.keys(FISHP).map(k=>`<div class="tdrow"><div class="rfbadge">${FISHP[k]*(k===cod?2:1)}</div><div class="tdinfo"><b>${NAMES[k]||k}${k===cod?' ★':''}</b><span>${FISHP[k]*(k===cod?2:1)} points each</span><span class="${INV[k]?'tok':'tno'}">You have ${INV[k]||0}</span></div></div>`).join('')}</div><p class="mdsub">Your fish are worth <b class="mkc">${mk} marks</b>${pts%6?` (${pts%6} points left over)`:''}. You have ${(ACT.mw&&ACT.mw.marks)||0} marks.</p>`,`<button class="big" id="fsSell" ${mk>0?'':'disabled'}>Sell fish</button>`);
+ $('fsSell').onclick=()=>{let left=pts-mk*6;for(const k of Object.keys(FISHP).sort((a,b)=>FISHP[a]-FISHP[b])){const v=FISHP[k]*(k===cod?2:1);const keep=Math.min(INV[k]||0,Math.floor(left/v));left-=keep*v;INV[k]=keep}if(ACT.mw)ACT.mw.marks=(ACT.mw.marks||0)+mk;else ACT.marksX=(ACT.marksX||0)+mk;sfx('clink');toast('+'+mk+' Mender marks');openCoral()}}
+const ELIX=[['haste','Elixir of haste','Move 15% faster',{coal:300,copper:200}],['mine','Miner\'s elixir','Mine and chop 30% faster',{iron:300,coal:300}],['vigor','Elixir of vigor','+3 max health',{iron:500,copperbar:40}],['ward','Warding elixir','Take 20% less damage',{iron:800,lumitebar:20}]];
+const exOn=k=>!!(P.ex&&P.ex.k===k&&P.ex.t>0);
+function openVesper(){const cur=P.ex&&P.ex.t>0?ELIX.find(e=>e[0]===P.ex.k):null;
+ wsPanel('Vesper\'s lab',`<p class="mdsub">"One elixir at a time, and each lasts 8 minutes. Unlike food, they keep working when a boss is breathing down your neck."</p>${cur?`<p class="mdsub">Active: <b>${cur[1]}</b>, ${Math.ceil(P.ex.t/60)} min left.</p>`:''}<div class="tdlist">${ELIX.map(([k,n,d,c])=>`<div class="tdrow"><div class="rfbadge">⚗</div><div class="tdinfo"><b>${n}</b><span>${d}</span><span class="tdc">${tCostTxt(c)}</span></div><button class="big" data-ex="${k}" ${tAfford(c)?'':'disabled'}>Drink</button></div>`).join('')}</div>`);
+ $('wsS').onclick=e=>{const b=e.target.closest('button[data-ex]');if(!b)return;const E2=ELIX.find(x=>x[0]===b.dataset.ex);if(!tAfford(E2[3]))return;tTake(E2[3]);P.ex={k:E2[0],t:480};if(E2[0]==='vigor')P.hp=Math.min(maxHP(),P.hp+3);sfx('pick');toast(E2[1]+': '+E2[2].toLowerCase()+' for 8 minutes');closeWs()}}
+function openFern(){const m=ACT.mw||{};wsPanel('Fern\'s greenhouse',`<p class="mdsub">"Plant crystal sprouts in a garden. Under this glass's blessing they grow half again as fast, wherever you plant them."</p><div class="tdrow"><div class="rfbadge">🌱</div><div class="tdinfo"><b>Crystal sprout</b><span>Plant it in a garden for crystal</span><span class="${(m.marks||0)>=3?'tok':'tno'}">3 marks · you have ${m.marks||0}</span></div><button class="big" id="fnBuy" ${(m.marks||0)>=3?'':'disabled'}>Buy</button></div>`);
+ $('fnBuy').onclick=()=>{if(!ACT.mw||(ACT.mw.marks||0)<3)return;ACT.mw.marks-=3;wsGive('sprout',1);sfx('craft');toast('+1 Crystal sprout');openFern()}}
+const MARKET=[['wardenplate',1,{iron:900,lumitebar:15},2],['wyrmscale',4,{tidestone:20,iron:600},2],['jelly',1,{gel:40,coal:400},2],['gear',10,{ironplate:12,coal:300},0],['lumitebar',10,{lumite:60,coal:600},0],['citylamp',1,{iron:60,copper:40},0]];
+function openMarket(tab){tab=tab||'goods';const m=ACT.mw||{marks:0};let h=`<div class="tdtabs"><button class="${tab==='goods'?'on':''}" data-mt="goods">Rare goods</button><button class="${tab==='looks'?'on':''}" data-mt="looks">Tailor</button></div>`;
+ if(tab==='goods')h+=`<p class="mdsub">"Things you can't dig up. Ore and a few marks, fair and square." You have <b class="mkc">${m.marks||0} marks</b>.</p><div class="tdlist">`+MARKET.map(([k,n,c,mk],ix)=>`<div class="tdrow"><canvas class="tdpv" width="44" height="44" data-ic="${k}"></canvas><div class="tdinfo"><b>${n} ${NAMES[k]||k}</b><span class="tdc">${tCostTxt(c)}${mk?` · <span class="${(m.marks||0)>=mk?'tok':'tno'}">${mk} marks</span>`:''}</span></div><button class="big" data-mk2="${ix}" ${tAfford(c)&&(m.marks||0)>=mk?'':'disabled'}>Buy</button></div>`).join('')+'</div>';
+ else{const L=[['guard',{iron:2500,copper:1500}],['clock',{gear:40,copperbar:300}]];h+='<p class="mdsub">"City fashions, straight from the old pattern books."</p><div class="tdlist">'+L.map(([k,c])=>{const s=SKINS[k],own=skinOwned(k);return `<div class="tdrow"><canvas class="tdpv" width="44" height="44" data-sk="${k}"></canvas><div class="tdinfo"><b>${s.n}</b><span>${s.d}</span>${own?'<span class="tok">Owned</span>':`<span class="tdc">${tCostTxt(c)}</span>`}</div>${own?`<button class="big alt" data-wear="${k}">Wear</button>`:`<button class="big" data-sk2="${k}" ${tAfford(c)?'':'disabled'}>Buy</button>`}</div>`}).join('')+'</div>'}
+ wsPanel('The night market',h);
+ for(const c of $('wsS').querySelectorAll('canvas[data-ic]')){const g=c.getContext('2d');g.imageSmoothingEnabled=false;try{g.drawImage(itemTex(c.dataset.ic),6,6,32,32)}catch(e){}}
+ for(const c of $('wsS').querySelectorAll('canvas[data-sk]'))skinPreview(c,c.dataset.sk);
+ $('wsS').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mt){openMarket(b.dataset.mt);return}
+  if(b.dataset.mk2!==undefined){const [k,n,c,mk]=MARKET[+b.dataset.mk2];if(!tAfford(c)||(m.marks||0)<mk)return;tTake(c);if(ACT.mw)ACT.mw.marks-=mk;wsGive(k,n);sfx('craft');toast('+'+n+' '+(NAMES[k]||k));openMarket('goods');return}
+  if(b.dataset.sk2){const c=b.dataset.sk2==='guard'?{iron:2500,copper:1500}:{gear:40,copperbar:300};if(!tAfford(c))return;tTake(c);(ACT.skins||(ACT.skins={}))[b.dataset.sk2]=1;ACT.skin=b.dataset.sk2;sfx('craft');toast('New look: '+SKINS[b.dataset.sk2].n);openMarket('looks');return}
+  if(b.dataset.wear){ACT.skin=b.dataset.wear;toast('Wearing: '+SKINS[b.dataset.wear].n);openMarket('looks')}}}
+function openClock(){const ph=(time%DAY)/DAY,night=ph>.6&&ph<.97;wsPanel('The clocktower',`<p class="mdsub">The great clock reads <b>${skyInfo().name.toLowerCase()}</b>, day ${skyInfo().day}.</p>${night?'<p class="mdsub">Ring the bell and the quarter wakes early, and the morning comes with it.</p>':'<p class="mdtip">The bell can only be rung at night.</p>'}`,night?'<button class="big" id="clRing">Ring the bell</button>':'');
+ if(night)$('clRing').onclick=()=>{closeWs();sfx('chime');sfx('altar');time=(Math.floor(time/DAY)+1)*DAY+2;LR=null;toast('DONG... DONG... The sun comes up over the quarter.',true)}}
+const ARFC=[{iron:3000,coal:3000,lumitebar:40},{iron:4800,coal:4800,lumitebar:64,wardenplate:4},{iron:7600,coal:7600,lumitebar:100,wardenplate:8}];
+function openIngrid(){const L=ACT.arf||0;wsPanel('Ingrid\'s foundry',`<p class="mdsub">"Your armor's good. I can make it better. Three times, and no more."</p><div class="tdrow"><div class="rfbadge">${L}<i>/3</i></div><div class="tdinfo"><b>Armor reinforcement</b><span>+1 defense per level (4% less damage). Now +${L}.</span>${L<3?`<span class="tdc">Next: ${tCostTxt(ARFC[L])}</span>`:'<span class="tok">Fully reinforced</span>'}<div class="rfpips">${[0,1,2].map(j=>`<i class="${j<L?'on':''}"></i>`).join('')}</div></div>${L<3?`<button class="big" id="arBuy" ${tAfford(ARFC[L])?'':'disabled'}>Reinforce</button>`:''}</div>`);
+ if(L<3)$('arBuy').onclick=()=>{if(!tAfford(ARFC[L]))return;tTake(ARFC[L]);ACT.arf=L+1;sfx('clink');sfx('craft');shake=Math.max(shake,.12);toast('Armor reinforced: +'+(L+1)+' defense');openIngrid()}}
+const PJLINES={96:['The lagoon\'s full of minnows at dawn.','Bring me fish, I\'ll make it worth your while.'],101:['All aboard!','The ferry goes wherever the stones sing.'],103:['The light never goes out on my watch.'],105:['Crystals love glass and patience.'],108:['Careful, that one bites.','Ore in, elixir out.'],110:['The stars move, if you watch long enough.'],111:['Rare goods! Fair prices!','Fresh from the old pattern books!'],114:['Hot iron waits for no one.']};
+function pjTap(o,i){if(o===96)openCoral();else if(o===100||o===101){const p=pjOf('harbor');if(p&&p.ws!==undefined)openWaystone(p.ws);else toast('The ferry isn\'t running yet')}
+ else if(o===102||o===103)toast(pjDone('harbor')?'The lens is lit. You carry a little of its light with you.':'The lighthouse is still dark.');else if(o===104)toast('The crystal plants hum softly under the glass.');else if(o===105)openFern();else if(o===106||o===107||o===108)openVesper();
+ else if(o===109||o===110)toast('Orrin: "Three charms, now. The stars allow it."');else if(o===111)openMarket();else if(o===112)openClock();else if(o===113||o===114)openIngrid();else if(o===97||o===98||o===99)toast(o===98?'Drying fish. It smells about how you\'d expect.':'Barnacles and old rope.')}
+// ---------- drawing ----------
+function drawPjObj(o,i,sx,sy,now){const u=T,cx=sx+u/2,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+x*u,sy+y*u,w*u,h*u)},sh=(w,h)=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*.9,u*w,u*h,0,0,7);ctx.fill()},per=(L,hold)=>drawPerson(cx,sy+u*.62,u,L,0,now,'down');
+ if(o===96){per({sh:'#2a6a8a',ha:'#c97a3a',sk:'#e8b890',hat:2});R(.28,.16,.44,.06,'#e8d8a0');R(.6,.44,.12,.3,'#8a6a40');R(.62,.3,.06,.16,'#a0d0e0');return}
+ if(o===101){per({sh:'#3a3a5a',ha:'#d8d0c0',sk:'#d9ab80',hat:2});R(.3,.12,.4,.08,'#1a1a2a');R(.36,.38,.28,.08,'#d8d0c0');return}
+ if(o===103){per({sh:'#2a3a6a',ha:'#8a8a92',sk:'#f0c9a0',hat:1});return}
+ if(o===105){per({sh:'#4a7a3a',ha:'#a05a2a',sk:'#f4d0b0',hat:0});R(.62,.4,.16,.12,'#7a5a3a');R(.64,.28,.12,.14,'#5fe6f5');return}
+ if(o===108){per({sh:'#5a3a7a',ha:'#2a1e16',sk:'#e0c0a0',hat:2});R(.62,.36,.1,.18,'#7fe08a');R(.64,.32,.06,.06,'#d8f0ff');return}
+ if(o===110){per({sh:'#2a2a5a',ha:'#e8e2f0',sk:'#e8c8a8',hat:0});R(.24,.1,.52,.1,'#2a2a5a');R(.4,-.02,.2,.14,'#2a2a5a');ctx.fillStyle='#ffd27a';ctx.fillRect(sx+u*.46,sy+u*.02,2,2);return}
+ if(o===114){per({sh:'#7a3a2a',ha:'#e8c070',sk:'#e8b890',hat:0});R(.34,.54,.32,.22,'#3e2a1a');R(.66,.36,.08,.3,'#5a5a64');R(.62,.28,.16,.1,'#8a8f96');return}
+ if(o===97){sh(.34,.1);R(.24,.2,.52,.7,'#14101a');R(.27,.23,.46,.64,'#8a5c34');R(.27,.33,.46,.05,'#5a5a64');R(.27,.72,.46,.05,'#5a5a64');R(.3,.23,.08,.64,'rgba(255,255,255,.12)');return}
+ if(o===98){sh(.46,.1);R(.06,.1,.06,.8,'#5a3a20');R(.88,.1,.06,.8,'#5a3a20');R(.06,.12,.88,.05,'#6b4a28');for(let k=0;k<4;k++){const sw=Math.sin(now*2+k)*.02;R(.16+k*.19+sw,.18,.1,.34,'#9ab0b8');R(.18+k*.19+sw,.48,.06,.06,'#7a9098')}return}
+ if(o===99){sh(.2,.06);R(.36,.4,.28,.5,'#14101a');R(.39,.43,.22,.44,'#5a4030');R(.33,.36,.34,.1,'#3a2a1e');R(.39,.6,.22,.05,'#c9a24a');return}
+ if(o===100){// the ferry, rocking on the water
+  const rk=Math.sin(now*1.4)*.05,bob=Math.sin(now*1.1)*u*.04;ctx.save();ctx.translate(cx,sy+u*.6+bob);ctx.rotate(rk);
+  ctx.fillStyle='rgba(20,40,60,.35)';ctx.beginPath();ctx.ellipse(0,u*.22,u*1.5,u*.3,0,0,7);ctx.fill();
+  ctx.fillStyle='#14101a';ctx.beginPath();ctx.moveTo(-u*1.5,-u*.1);ctx.lineTo(u*1.5,-u*.1);ctx.lineTo(u*1.15,u*.3);ctx.lineTo(-u*1.15,u*.3);ctx.fill();
+  ctx.fillStyle='#8a5c34';ctx.beginPath();ctx.moveTo(-u*1.42,-u*.06);ctx.lineTo(u*1.42,-u*.06);ctx.lineTo(u*1.1,u*.26);ctx.lineTo(-u*1.1,u*.26);ctx.fill();ctx.fillStyle='#b5824d';ctx.fillRect(-u*1.42,-u*.08,u*2.84,u*.08);ctx.fillStyle='#c9503a';ctx.fillRect(-u*1.25,u*.06,u*2.5,u*.05);
+  ctx.fillStyle='#5a3a20';ctx.fillRect(-u*.04,-u*1.4,u*.08,u*1.32);ctx.fillStyle='#e8e2d6';ctx.beginPath();ctx.moveTo(u*.06,-u*1.36);ctx.lineTo(u*(.9+Math.sin(now*2)*.04),-u*.3);ctx.lineTo(u*.06,-u*.3);ctx.fill();ctx.fillStyle='#d8d0c0';ctx.beginPath();ctx.moveTo(-u*.06,-u*1.2);ctx.lineTo(-u*.7,-u*.34);ctx.lineTo(-u*.06,-u*.34);ctx.fill();ctx.restore();return}
+ if(o===102){// lighthouse: white and red tower, lantern room, beam handled in the glow pass
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(cx,sy+u*.95,u*.75,u*.2,0,0,7);ctx.fill();
+  ctx.fillStyle='#14101a';ctx.beginPath();ctx.moveTo(sx-u*.12,sy+u*.95);ctx.lineTo(sx+u*.18,sy-u*2.6);ctx.lineTo(sx+u*.82,sy-u*2.6);ctx.lineTo(sx+u*1.12,sy+u*.95);ctx.fill();
+  for(let k=0;k<5;k++){const y0=sy+u*.92-k*u*.7,y1=y0-u*.7,f=t=>(t-sy+u*2.6)/(u*3.55),w0=.62-.3*(1-f(y0)),w1=.62-.3*(1-f(y1));ctx.fillStyle=k%2?'#c9503a':'#f0ece4';ctx.beginPath();ctx.moveTo(cx-u*w0,y0);ctx.lineTo(cx-u*w1,y1);ctx.lineTo(cx+u*w1,y1);ctx.lineTo(cx+u*w0,y0);ctx.fill()}
+  ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(cx-u*.36,sy-u*2.5,u*.1,u*3.3);R(.12,-2.78,.76,.18,'#2a2a34');const lit=pjDone('harbor');R(.2,-3.3,.6,.52,'#14101a');R(.24,-3.26,.52,.44,lit?'#fff0b0':'#5a6a7a');R(.46,-3.26,.08,.44,'#2a2a34');
+  ctx.fillStyle='#c9503a';ctx.beginPath();ctx.moveTo(sx+u*.1,sy-u*3.28);ctx.lineTo(cx,sy-u*3.75);ctx.lineTo(sx+u*.9,sy-u*3.28);ctx.fill();R(.47,-3.95,.06,.22,'#2a2a34');R(.36,.52,.28,.4,'#3e2610');return}
+ if(o===104){const pl=.5+.5*Math.sin(now*2+i);R(.16,.6,.68,.3,'#14101a');R(.19,.63,.62,.24,'#6b4a28');for(let k=0;k<3;k++){const x=.24+k*.2,h=.32+.1*((i+k)%3);R(x,.62-h,.1,h,'#14101a');R(x+.02,.64-h,.06,h-.04,`rgba(${120+60*pl|0},230,255,.95)`);R(x+.02,.64-h,.03,h-.04,'#e8fbff')}wsGlow(cx,sy+u*.4,u*.8,'120,230,255',.25+.15*pl);return}
+ if(o===106){const b=now*3+i;sh(.4,.12);R(.18,.42,.64,.48,'#14101a');R(.21,.45,.58,.42,'#3a3a42');R(.24,.4,.52,.1,'#5a5a64');ctx.fillStyle='#7fe08a';ctx.beginPath();ctx.ellipse(cx,sy+u*.46,u*.24,u*.07,0,0,7);ctx.fill();
+  for(let k=0;k<3;k++){const p2=(b*.3+k/3)%1;ctx.fillStyle=`rgba(170,255,170,${1-p2})`;ctx.beginPath();ctx.arc(cx+Math.sin(b+k*2)*u*.12,sy+u*(.42-p2*.5),u*(.04+p2*.05),0,7);ctx.fill()}R(.3,.86,.4,.06,'#ff7a2a');wsGlow(cx,sy+u*.4,u*.7,'130,255,150',.25);return}
+ if(o===107){sh(.45,.1);R(.06,-.2,.88,1.1,'#14101a');R(.09,-.17,.82,1.04,'#6b4a28');for(let r=0;r<3;r++){R(.09,.1+r*.3,.82,.04,'#4a3020');for(let k=0;k<4;k++)R(.15+k*.19,-.08+r*.3,.1,.18,['#ff7a9a','#7fe08a','#7fe0f5','#ffd27a','#b49cff'][(i+k+r)%5])}return}
+ if(o===109){// the observatory dome with a telescope that turns slowly
+  const a=Math.sin(now*.2)*.5;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(cx,sy+u*1.4,u*2.4,u*.55,0,0,7);ctx.fill();
+  R(-1.9,.2,4.8,1.2,'#14101a');R(-1.85,.25,4.7,1.1,'#8a8a96');for(let k=0;k<3;k++)R(-1.85,.4+k*.32,4.7,.03,'#6a6a74');R(.3,.75,.4,.6,'#3e2610');
+  ctx.fillStyle='#14101a';ctx.beginPath();ctx.ellipse(cx,sy+u*.25,u*2.45,u*2.05,0,Math.PI,0);ctx.fill();ctx.fillStyle='#c8ccd8';ctx.beginPath();ctx.ellipse(cx,sy+u*.25,u*2.38,u*1.98,0,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#e4e8f2';ctx.beginPath();ctx.ellipse(cx-u*.7,sy+u*.25,u*1.3,u*1.85,0,Math.PI,1.5*Math.PI);ctx.lineTo(cx-u*.7,sy+u*.25);ctx.fill();
+  ctx.strokeStyle='#9aa0b0';ctx.lineWidth=2;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.ellipse(cx,sy+u*.25,Math.abs(k)*u*.47+.01,u*1.98,0,Math.PI,0);ctx.stroke()}
+  ctx.fillStyle='#2a2a3a';ctx.fillRect(cx-u*.32,sy-u*1.7,u*.64,u*1.95);ctx.save();ctx.translate(cx,sy-u*1.4);ctx.rotate(-.6+a);ctx.fillStyle='#14101a';ctx.fillRect(-u*.2,-u*1.4,u*.4,u*1.5);ctx.fillStyle='#c9a24a';ctx.fillRect(-u*.16,-u*1.36,u*.32,u*1.42);ctx.fillStyle='#8a6a2a';ctx.fillRect(-u*.16,-u*1.0,u*.32,u*.08);ctx.fillStyle='#d8f0ff';ctx.fillRect(-u*.12,-u*1.36,u*.24,u*.1);ctx.restore();return}
+ if(o===111){// a market stall with a merchant; colours change from stall to stall
+  const cols=[['#c9503a','#e8e2d6'],['#3a7a8a','#f0e6cc'],['#6a4a8a','#ffd27a'],['#4a8a4a','#e8e2d6']][(i>>1)%4];sh(.5,.12);
+  R(.04,-.3,.06,1.16,'#5a3a20');R(.9,-.3,.06,1.16,'#5a3a20');for(let k=0;k<5;k++)R(.02+k*.192,-.42,.2,.2,k%2?cols[1]:cols[0]);R(.02,-.22,.96,.04,'rgba(0,0,0,.25)');
+  drawPerson(cx,sy+u*.36,u*.9,{sh:cols[0],ha:'#3a2a1e',sk:'#e8b890',hat:(i>>2)%3},0,now,'down');
+  R(.02,.42,.96,.44,'#3e2610');R(.05,.45,.9,.38,'#8a5c34');R(.02,.42,.96,.06,'#b5824d');R(.14,.32,.14,.12,'#5fe6f5');R(.42,.34,.16,.1,'#c9a24a');R(.7,.3,.12,.14,'#ff7a9a');return}
+ if(o===112){// the clocktower; its hands show the time of day
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(cx,sy+u*.95,u*.95,u*.25,0,0,7);ctx.fill();
+  R(-.45,-3.4,1.9,4.35,'#14101a');R(-.4,-3.35,1.8,4.25,'#8a8072');for(let k=0;k<12;k++){R(-.4,-3.3+k*.36,1.8,.03,'#6a6052');for(let j=0;j<3;j++)R(-.4+((k%2)*.3)+j*.6,-3.28+k*.36,.03,.34,'#6a6052')}
+  R(.3,.4,.4,.55,'#3e2610');R(.34,.44,.32,.51,'#6b4a28');ctx.fillStyle='#3a4a5a';ctx.beginPath();ctx.moveTo(sx-u*.58,sy-u*3.36);ctx.lineTo(cx,sy-u*4.6);ctx.lineTo(sx+u*1.58,sy-u*3.36);ctx.fill();ctx.fillStyle='#4f6a7a';ctx.beginPath();ctx.moveTo(sx-u*.5,sy-u*3.38);ctx.lineTo(cx,sy-u*4.5);ctx.lineTo(cx,sy-u*3.38);ctx.fill();
+  const fy=sy-u*2.4;ctx.fillStyle='#14101a';ctx.beginPath();ctx.arc(cx,fy,u*.62,0,7);ctx.fill();ctx.fillStyle='#f0e6cc';ctx.beginPath();ctx.arc(cx,fy,u*.55,0,7);ctx.fill();ctx.fillStyle='#3a2a1e';for(let k=0;k<12;k++){const a2=k/12*6.283;ctx.fillRect(cx+Math.cos(a2)*u*.46-1,fy+Math.sin(a2)*u*.46-1,2,2)}
+  const ph=(time%DAY)/DAY,ha=ph*6.283*2-Math.PI/2,ma=ph*6.283*24-Math.PI/2;ctx.strokeStyle='#14101a';ctx.lineWidth=Math.max(2,u*.06);ctx.beginPath();ctx.moveTo(cx,fy);ctx.lineTo(cx+Math.cos(ha)*u*.3,fy+Math.sin(ha)*u*.3);ctx.stroke();ctx.lineWidth=Math.max(1.5,u*.04);ctx.beginPath();ctx.moveTo(cx,fy);ctx.lineTo(cx+Math.cos(ma)*u*.45,fy+Math.sin(ma)*u*.45);ctx.stroke();
+  R(.3,-3.2,.4,.4,'#2a2a34');R(.36,-3.14,.28,.3,'#c9a24a');return}
+ if(o===113){const fl=.5+.5*Math.sin(now*9+i);sh(.5,.14);R(-.05,-.6,1.1,1.5,'#14101a');R(0,-.55,1,1.42,'#5a5a64');for(let k=0;k<5;k++)R(0,-.5+k*.28,1,.03,'#44444c');R(.18,.15,.64,.55,'#1a1418');wsGlow(cx,sy+u*.45,u*1.1,'255,140,60',.5+.3*fl);R(.22,.38,.56,.3,'#ff7a2a');R(.3,.32+fl*.05,.4,.18,'#ffd27a');R(.3,-1.1,.4,.55,'#44444c');R(.34,-1.1,.32,.06,'#6a6a74');
+  if(Math.random()<.15)PT.push({x:(i%W)+.5,y:(i/W|0)-1.1,vx:(Math.random()-.5)*.3,vy:-1,life:1.4,col:'rgba(110,110,120,.6)'});return}}
+function drawPjWorld(now){if(LAYM&&LAYER!==0)return;const vx0=Math.floor(camX/T)-2,vy0=Math.floor(camY/T)-3,vx1=vx0+Math.ceil(CW/T)+5,vy1=vy0+Math.ceil(CH/T)+6;
+ for(const id of PJIDS){const p=ACT.pj&&ACT.pj[id];if(!p||p.st>=3)continue;if(p.x+18<vx0||p.x-18>vx1||p.y+14<vy0||p.y-14>vy1)continue;
+  const P2=pjPlan(id)[p.st];let x0=1e9,y0=1e9,x1=-1,y1=-1;const started=p.bi>0||Object.keys(p.got).length>0,pl=.35+.25*Math.sin(now*3);
+  for(let n=p.bi;n<P2.length;n++){const [i,k]=P2[n];if(k!=='w'&&k!=='o')continue;const x=i%W,y=i/W|0;if(k==='w'){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+   if(x<vx0||x>vx1||y<vy0||y>vy1)continue;const sx=x*T-camX,sy=y*T-camY;
+   if(k==='w'){ctx.fillStyle=`rgba(120,210,255,${pl*.35})`;ctx.fillRect(sx+2,sy+2,T-4,T-4);ctx.strokeStyle=`rgba(150,225,255,${pl+.2})`;ctx.lineWidth=1.5;ctx.strokeRect(sx+2.5,sy+2.5,T-5,T-5)}
+   else{ctx.strokeStyle=`rgba(150,225,255,${pl+.15})`;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.strokeRect(sx+T*.2,sy+T*.2,T*.6,T*.6);ctx.setLineDash([])}}
+  if(started&&x1>=0){for(const [px,py] of [[x0,y0],[x1+1,y0],[x0,y1+1],[x1+1,y1+1]]){const sx=px*T-camX,sy=py*T-camY;ctx.fillStyle='#6b4a28';ctx.fillRect(sx-T*.06,sy-T*1.1,T*.12,T*1.1);ctx.fillStyle='#a07a48';ctx.fillRect(sx-T*.06,sy-T*1.1,T*.04,T*1.1)}
+   ctx.fillStyle='#9a7448';ctx.fillRect(x0*T-camX,y0*T-camY-T*.95,(x1+1-x0)*T,T*.12);ctx.fillRect(x0*T-camX,(y1+1)*T-camY-T*.95,(x1+1-x0)*T,T*.12)}}}
+// glows drawn above the night: lit windows, the lighthouse beam, the foundry
+function drawPjGlows(now){if(LAYM&&LAYER!==0)return;const ph=(time%DAY)/DAY,night=ph>.58&&ph<.95?1:ph>.53&&ph<.58?(ph-.53)/.05:ph>.95?1-(ph-.95)/.05:0;if(night<=0)return;
+ for(const r of ROOFS){if(r.a<.1)continue;const sx=(r.x0+.5)*T-camX,sy=(r.y1+.3)*T-camY,w=(r.x1-r.x0)*T;if(sx>CW+T||sx+w<-T||sy<-T*3||sy>CH+T)continue;for(let x=r.x0+1;x<r.x1;x+=2){const wx=x*T-camX,j=r.y1*W+x;if(obj[j]===77||obj[j]===78)continue;ctx.fillStyle=`rgba(255,200,110,${.5*night*r.a})`;ctx.fillRect(wx+T*.3,sy+T*.28,T*.4,T*.2);glow(glowImg(255,180,90),wx+T*.5,sy+T*.38,T*.9,.22*night*r.a)}}
+ const h=ACT.pj&&ACT.pj.harbor;if(h&&h.st>=3){const li=(()=>{const P2=pjPlan('harbor')[2];for(const [i,k,v] of P2)if(k==='o'&&v===102)return i;return -1})();if(li>=0){const lx=(li%W+.5)*T-camX,ly=((li/W|0)-3)*T-camY;if(lx>-CW&&lx<CW*2&&ly>-CH&&ly<CH*2){const a=now*.7;
+   for(const da of [0,Math.PI]){const aa=a+da,len=T*16;const g=ctx.createLinearGradient(lx,ly,lx+Math.cos(aa)*len,ly+Math.sin(aa)*len*.6);g.addColorStop(0,`rgba(255,240,180,${.35*night})`);g.addColorStop(1,'rgba(255,240,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+Math.cos(aa-.12)*len,ly+Math.sin(aa-.12)*len*.6);ctx.lineTo(lx+Math.cos(aa+.12)*len,ly+Math.sin(aa+.12)*len*.6);ctx.closePath();ctx.fill()}
+   glow(glowImg(255,240,170),lx,ly,T*1.6,.6*night)}}}}
+// ---------- tick ----------
+function pjTick(dt){if(!running)return;if(P.ex&&P.ex.t>0){P.ex.t-=dt;if(P.ex.t<=0){toast((ELIX.find(e=>e[0]===P.ex.k)||[0,'Elixir'])[1]+' wore off');P.ex=null}}
+ if(LAYER!==0)return;for(const id of PJIDS)pjBuildTick(id,dt);
+ PJT-=dt;if(PJT>0)return;PJT=1.3;
+ for(const id of PJIDS){const D=PJDEF[id],p=pjOf(id);if(!p){if(D.need()||CREAT()){if(!pjPlace(id))continue;break}continue}pjFloor(id);if(pjStores(id).length&&pjPull(id,false)>0&&CURPJ===id&&!$('mendp').classList.contains('hidden'))renderProject(id)}}
+let PJT=2;
+function pjMarks(){if(LAYM&&LAYER!==0)return [];const o=[];for(const id of PJIDS){const p=ACT.pj&&ACT.pj[id];if(p&&p.st<3&&p.board!==undefined)o.push([p.board,[90,255,110]])}return o}
+const chSlots=()=>2+(pjDone('obs')?1:0);
+
 function drawMini(){const d=mimg.data,px=Math.floor(P.x)-66,py=Math.floor(P.y)-66;
  for(let y=0;y<132;y++)for(let x=0;x<132;x++){const gx=px+x,gy=py+y,k=(y*132+x)*4;let c=[8,6,10];
   if(gx>=0&&gy>=0&&gx<W&&gy<H){const i=gy*W+gx;if(seen[i]){c=machT[i]?MRGB[machT[i]]:wall[i]?WRGB[wall[i]]:FCOL[floor[i]];if(obj[i])c=OBJC[obj[i]]}}
